@@ -18,7 +18,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->string('poste');
-            $table->string('photo_profil');
+            $table->string('photo_profil')->nullable();
             $table->boolean('statut')->default(false);
             $table->text('service');
             $table->string('role')->default('user');

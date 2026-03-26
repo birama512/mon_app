@@ -1,0 +1,159 @@
+/* Groupes Page - Shared with Conversations */
+.dashboard-chat-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1rem;
+}
+
+.chat-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.group-list-card {
+  padding: 0.8rem;
+}
+
+.group-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 440px;
+  overflow: auto;
+}
+
+.group-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.62rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: 0.2s;
+}
+
+.group-item:hover,
+.group-item.active {
+  background: #e7f1ff;
+  border-color: #a8c7ff;
+}
+
+.group-item small {
+  color: #4f6b91;
+}
+
+/* Chat Room */
+.chat-room {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 600px;
+}
+
+/* Messages Container */
+.messages-container {
+  border: 1px solid #dbe4f0;
+  border-radius: 10px;
+  padding: 0.8rem;
+  background: #f9fbff;
+  height: 420px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+/* Message Bubbles */
+.message-bubble {
+  max-width: 70%;
+  padding: 0.62rem 0.8rem;
+  border-radius: 12px;
+  position: relative;
+  margin-bottom: 0.25rem;
+}
+
+.message-bubble.incoming {
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1px solid #dee8f7;
+}
+
+.message-bubble.outgoing {
+  align-self: flex-end;
+  background: #2d81ff;
+  color: #fff;
+}
+
+.message-bubble small {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.74rem;
+  color: rgba(16, 43, 76, 0.65);
+}
+
+/* Message Form */
+.message-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+}
+
+.message-form input {
+  border: 1px solid #c3d0e7;
+  border-radius: 10px;
+  padding: 0.7rem;
+}
+
+.message-form button {
+  border: none;
+  background: #2d81ff;
+  color: #fff;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Empty Chat State */
+.empty-chat {
+  color: #5f748f;
+  text-align: center;
+  margin-top: 20%;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .dashboard-chat-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-sidebar {
+    order: 2;
+  }
+
+  .chat-room {
+    order: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-chat-layout {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .messages-container {
+    height: 300px;
+  }
+
+  .message-bubble {
+    max-width: 85%;
+  }
+}

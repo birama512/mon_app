@@ -17,7 +17,6 @@ return new class extends Migration
             $table->foreignId('expediteur_id')->constrained('users')->cascadeOnDelete();
             $table->text('message')->nullable();
             $table->string('fichier')->nullable();
-            $table->boolean('est_lu')->default(false);
             $table->timestamps();
         });
     }

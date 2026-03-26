@@ -1,0 +1,106 @@
+/* Dashboard Page */
+.dashboard-page {
+  max-width: 1100px;
+  margin: 1.8rem auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+/* KPI Grid */
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 140px;
+}
+
+.kpi-label {
+  margin: 0;
+  color: #527094;
+  font-weight: 600;
+}
+
+.kpi-value {
+  margin: 0.6rem 0 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1f3a68;
+}
+
+/* Admin Dashboard Panels */
+.admin-dashboard-panels {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+}
+
+/* Simple List (for recent conversations, role stats, etc.) */
+.simple-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.simple-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  border: 1px solid #dbe4f0;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.simple-list li span {
+  color: #4f6b91;
+  font-size: 0.9rem;
+}
+
+/* Role Stats */
+.role-stats {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.role-stats p {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #dbe4f0;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #1f3a68;
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-dashboard-panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-value {
+    font-size: 1.5rem;
+  }
+}

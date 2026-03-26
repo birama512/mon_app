@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->enum('type',['privee','groupe'])->default('privee');
             $table->foreignId('cree_par')->constrained('users')->cascadeOnDelete();
+            $table->string('nom')->nullable();
+            $table->string('photo')->nullable();
             $table->timestamps();
         });
     }

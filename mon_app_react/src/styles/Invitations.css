@@ -1,0 +1,128 @@
+/* Invitations Page */
+.invitations-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.invitations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.invitations-header h2 {
+  margin: 0;
+  color: #1f3a68;
+}
+
+/* Invitation Grid */
+.invitations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+/* Invitation Card */
+.invitation-card {
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  background: #f8fbff;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.invitation-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.invitation-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d81ff 0%, #1f65d9 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.invitation-name {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1f3a68;
+}
+
+.invitation-email {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #5f748f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Invitation Actions */
+.invitation-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.invitation-actions button {
+  flex: 1;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: opacity 0.2s ease;
+}
+
+.invitation-actions button:hover {
+  opacity: 0.9;
+}
+
+.btn-accept {
+  background: #16a34a;
+  color: white;
+}
+
+.btn-reject {
+  background: #ef4444;
+  color: white;
+}
+
+/* Empty State */
+.empty-invitations {
+  padding: 2rem;
+  text-align: center;
+  color: #5f748f;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .invitations-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .invitations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .invitation-card {
+    padding: 0.8rem;
+  }
+}

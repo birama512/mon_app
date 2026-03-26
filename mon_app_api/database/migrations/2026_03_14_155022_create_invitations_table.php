@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('email')->unique();
             $table->foreignId('invite_par')->constrained('users')->cascadeOnDelete();
-             $table->string('lien')->unique();
-             $table->timestamp('accepte_a')->nullable();
+            $table->string('cle')->unique();
+            $table->timestamp('accepte_a')->nullable();
             $table->timestamps();
         });
     }

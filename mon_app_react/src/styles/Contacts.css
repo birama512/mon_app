@@ -1,0 +1,122 @@
+/* Contacts Page */
+.user-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+/* User Filters */
+.user-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.user-search-input,
+.user-filter-select {
+  border: 1px solid #c3d0e7;
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.95rem;
+  background: #fff;
+}
+
+/* Empty State */
+.user-empty-state {
+  margin: 0;
+  grid-column: 1 / -1;
+  padding: 0.75rem;
+  border: 1px dashed #bfd1ec;
+  border-radius: 10px;
+  color: #5f748f;
+  background: #f8fbff;
+}
+
+/* User KPI Card */
+.user-kpi-card {
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  background: #f8fbff;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-height: 180px;
+}
+
+.user-kpi-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1f3a68;
+}
+
+.user-kpi-poste {
+  margin: 0;
+  color: #2d81ff;
+  font-weight: 600;
+}
+
+.user-kpi-meta {
+  margin: 0;
+  color: #5f748f;
+  font-size: 0.9rem;
+}
+
+.user-kpi-card .btn-secondary {
+  margin-top: auto;
+  border-radius: 8px;
+}
+
+/* User Table */
+.user-table-wrapper {
+  overflow-x: auto;
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.user-table th,
+.user-table td {
+  border: 1px solid #dbe4f0;
+  padding: 0.65rem 0.7rem;
+  text-align: left;
+}
+
+.user-table th {
+  background: #f0f4fb;
+  color: #3b5480;
+}
+
+.user-table tr:nth-child(even) {
+  background: #fbfdff;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .user-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .user-kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .user-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .user-table {
+    font-size: 0.85rem;
+  }
+
+  .user-table th,
+  .user-table td {
+    padding: 0.5rem;
+  }
+}
