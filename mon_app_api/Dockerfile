@@ -2,24 +2,21 @@ FROM php:8.2-cli
 
 WORKDIR /app
 
-# Installer dépendances
+# Installer dépendances système
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libzip-dev \
     && docker-php-ext-install zip
 
-# Installer composer
+# Installer Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Copier projet
+# Copier le projet
 COPY . .
 
 # Installer dépendances Laravel
 RUN composer install
-
-# Générer clé
-RUN php artisan key:generate
 
 EXPOSE 10000
 
