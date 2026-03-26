@@ -53,7 +53,7 @@ function Dashboard() {
     notifications: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error] = useState("");
 
   const authToken = localStorage.getItem("token") || sessionStorage.getItem("token");
 

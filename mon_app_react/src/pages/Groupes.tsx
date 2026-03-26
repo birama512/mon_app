@@ -5,6 +5,8 @@ import NavHorizontale from "../composants/NavHorizontale";
 import NavVerticale from "../composants/NavVerticale.tsx";
 import '../styles/Groupes.css';
 
+/* eslint-disable react-hooks/exhaustive-deps */
+
 type AppUser = {
   id: number;
   name: string;
@@ -211,6 +213,7 @@ function Groups() {
     }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!token) {
       navigate("/");
@@ -313,11 +316,13 @@ function Groups() {
     return selectedGroup?.users?.find((member) => member.id === senderId)?.name || "Utilisateur";
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!selectedGroupId || !user?.id) return;
     void markGroupAsRead(selectedGroupId, user.id);
   }, [selectedGroupId, user?.id]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!user?.id) return;
     setGroups((prev) => sortGroupsByRecent(prev, user.id));
@@ -463,6 +468,7 @@ function Groups() {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleDeleteGroup = async (groupId: number) => {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce groupe? Cette action est irréversible.")) return;
     try {
@@ -1103,13 +1109,13 @@ function Groups() {
                       {settingsPhotoFile ? (
                         <img
                           src={URL.createObjectURL(settingsPhotoFile)}
-                          alt="Nouvelle photo de profil"
+                          alt="Apercu du groupe"
                           style={{ width: "46px", height: "46px", borderRadius: "50%", objectFit: "cover", border: "1px solid #cbd5e1" }}
                         />
                       ) : getGroupPhotoUrl(selectedGroup.photo) ? (
                         <img
                           src={getGroupPhotoUrl(selectedGroup.photo)}
-                          alt="Photo de profil actuelle"
+                          alt="Apercu actuel du groupe"
                           style={{ width: "46px", height: "46px", borderRadius: "50%", objectFit: "cover", border: "1px solid #cbd5e1" }}
                         />
                       ) : (

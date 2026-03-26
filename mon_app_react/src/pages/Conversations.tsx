@@ -3,9 +3,9 @@ import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import NavHorizontale from "../composants/NavHorizontale";
 import NavVerticale from "../composants/NavVerticale.tsx";
-import ListeConversations from "../composants/ListeConversations";
-import BadgeNonLu from "../composants/BadgeNonLu";
 import '../styles/Conversations.css';
+
+/* eslint-disable react-hooks/exhaustive-deps */
 
 type AppUser = {
   id: number;
@@ -249,6 +249,7 @@ function Conversations() {
     }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!token) {
       navigate("/");

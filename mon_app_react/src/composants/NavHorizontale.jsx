@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 /**
@@ -8,7 +8,6 @@ import { useState } from "react";
  */
 function NavHorizontale({ user, onSearch }) {
   const navigate = useNavigate();
-  const location = useLocation();
   const [search, setSearch] = useState("");
 
   const handleSearchChange = (e) => {
@@ -63,7 +62,7 @@ function NavHorizontale({ user, onSearch }) {
         <div className="profile-dropdown-wrapper">
           <button className="profile-btn" onClick={toggleProfileMenu}>
             {profilePhotoUrl ? (
-              <img className="avatar" src={profilePhotoUrl} alt="Photo de profil" />
+              <img className="avatar" src={profilePhotoUrl} alt="Profil utilisateur" />
             ) : (
               <span className="avatar">{initials}</span>
             )}

@@ -139,7 +139,7 @@ function Profil() {
             <div className="profile-header">
               <div className="profile-photo-block">
                 {photoPreview ? (
-                  <img className="profile-photo-preview" src={photoPreview} alt="Photo de profil" />
+                  <img className="profile-photo-preview" src={photoPreview} alt="Profil utilisateur" />
                 ) : (
                   <div className="profile-photo-fallback">{initials}</div>
                 )}
