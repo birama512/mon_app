@@ -6,6 +6,7 @@ use App\Mail\InvitationCompteMail;
 use App\Models\Invitation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -71,13 +72,13 @@ class InvitationController extends Controller
             try {
                 Mail::to($invitation->email)->send(new InvitationCompteMail($invitation, $inscriptionUrl));
             } catch (\Exception $mailError) {
-                \Log::error('Mail sending error: ' . $mailError->getMessage());
+                Log::error('Mail sending error: ' . $mailError->getMessage());
                 return response()->json(['message' => 'Erreur lors de l\'envoi du mail: ' . $mailError->getMessage()], 500);
             }
 
             return response()->json(['message' => 'Invitation envoyée avec succès', 'data' => $invitation]);
         } catch (\Exception $e) {
-            \Log::error('Invitation creation error: ' . $e->getMessage());
+            Log::error('Invitation creation error: ' . $e->getMessage());
             return response()->json(['message' => 'Erreur: ' . $e->getMessage()], 500);
         }
     }
