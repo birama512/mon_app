@@ -33,12 +33,14 @@ function Invitations() {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
 
     try {
-      await axios.post(
+      console.log("📤 Envoi de l'invitation avec les données:", formulaireInvitation);
+      const response = await axios.post(
         "http://localhost:8000/api/invitations",
         formulaireInvitation,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setStatut("Invitation envoyée !");
+      console.log("✅ Réponse API:", response.data);
+      setStatut(response.data.message || "Invitation envoyée !");
       setFormulaireInvitation({
         nom: "",
         prenom: "",
@@ -47,7 +49,10 @@ function Invitations() {
         email: "",
       });
     } catch (err: any) {
-      setStatut(err?.response?.data?.message || "Erreur lors de l'invitation");
+      console.error("❌ Erreur lors de l'invitation:", err);
+      const errorMessage = err?.response?.data?.message || err?.message || "Erreur lors de l'invitation";
+      console.error("Message d'erreur:", errorMessage);
+      setStatut(errorMessage);
     }
   };
 
