@@ -49,7 +49,7 @@ function NavHorizontale({ user, onSearch }) {
   return (
     <header className="dashboard-header">
       <div>
-        <h1>UIDT - THIES</h1>
+        <h1>Ma messagerie</h1>
       </div>
       <div className="dashboard-header-actions">
         <input
