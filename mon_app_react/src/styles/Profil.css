@@ -1,4 +1,4 @@
-/* Profile Page */
+
 .profile-card {
   max-width: 720px;
   margin-top: 1rem;
@@ -13,7 +13,7 @@
   margin: 0.4rem 0;
 }
 
-/* Profile Header */
+
 .profile-header {
   display: flex;
   align-items: center;
@@ -36,7 +36,7 @@
   color: #4c6484;
 }
 
-/* Role Badge */
+
 .profile-role-badge {
   display: inline-block;
   padding: 0.25rem 0.7rem;
@@ -49,13 +49,13 @@
   background: #d8ebff;
 }
 
-/* View Grid */
+
 .profile-view-grid {
   display: grid;
   gap: 0.7rem;
 }
 
-/* Edit Action */
+
 .profile-edit-action {
   display: flex;
   justify-content: flex-end;
@@ -84,7 +84,7 @@
   transform: translateY(0);
 }
 
-/* View Row */
+
 .profile-view-row {
   display: flex;
   justify-content: space-between;
@@ -104,7 +104,7 @@
   color: #183a66;
 }
 
-/* Photo Block */
+
 .profile-photo-block {
   display: flex;
   justify-content: center;
@@ -132,7 +132,7 @@
   font-weight: 700;
 }
 
-/* Form */
+
 .profile-form {
   display: grid;
   gap: 0.9rem;
@@ -150,13 +150,13 @@
   font-weight: 600;
 }
 
-/* Actions */
+
 .profile-actions {
   display: flex;
   gap: 0.8rem;
 }
 
-/* Remove Photo */
+
 .profile-remove-photo {
   width: fit-content;
   border-color: #f2c5c5;
@@ -164,7 +164,7 @@
   background: #fff4f4;
 }
 
-/* Responsive */
+
 @media (max-width: 720px) {
   .profile-header {
     flex-direction: column;

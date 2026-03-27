@@ -5,8 +5,6 @@ import NavHorizontale from "../composants/NavHorizontale";
 import NavVerticale from "../composants/NavVerticale.tsx";
 import '../styles/Groupes.css';
 
-/* eslint-disable react-hooks/exhaustive-deps */
-
 type AppUser = {
   id: number;
   name: string;
@@ -38,7 +36,7 @@ type Message = {
   }[];
 };
 
-const getGroupPhotoUrl = (photo?: string) => {
+const recupererPhotoGroupeUrl = (photo?: string) => {
   if (!photo) return "";
   if (photo.startsWith("http://") || photo.startsWith("https://")) {
     return photo;
@@ -50,25 +48,25 @@ function Groups() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [user, setUser] = useState<AppUser | null>(null);
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [allUsers, setAllUsers] = useState<AppUser[]>([]);
+  const [groupes, setGroupes] = useState<Group[]>([]);
+  const [users, setUsers] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [groupName, setGroupName] = useState("");
-  const [selectedMembers, setSelectedMembers] = useState<number[]>([]);
-  const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
-  const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
-  const [messageText, setMessageText] = useState("");
-  const [showGroupMenu, setShowGroupMenu] = useState(false);
-  const [deleteMode, setDeleteMode] = useState(false);
-  const [showMembersPanel, setShowMembersPanel] = useState(false);
-  const [showSettingsPanel, setShowSettingsPanel] = useState(false);
-  const [settingsName, setSettingsName] = useState("");
-  const [settingsPhotoFile, setSettingsPhotoFile] = useState<File | null>(null);
-  const [highlightedMessageId, setHighlightedMessageId] = useState<number | null>(null);
-  const [globalSearch, setGlobalSearch] = useState("");
+  const [afficherFormulaireCreation, setAfficherFormulaireCreation] = useState(false);
+  const [nomGroupe, setNomGroupe] = useState("");
+  const [membresSelectionnes, setMembresSelectionnes] = useState<number[]>([]);
+  const [groupeSelectionneId, setGroupeSelectionneId] = useState<number | null>(null);
+  const [groupeSelectionne, setGroupeSelectionne] = useState<Group | null>(null);
+  const [texteMessage, setTexteMessage] = useState("");
+  const [afficherMenuGroupe, setAfficherMenuGroupe] = useState(false);
+  const [modeSuppression, setModeSuppression] = useState(false);
+  const [afficherPanneauMembres, setAfficherPanneauMembres] = useState(false);
+  const [afficherPanneauParametres, setAfficherPanneauParametres] = useState(false);
+  const [nomParametres, setNomParametres] = useState("");
+  const [photoParametresFichier, setPhotoParametresFichier] = useState<File | null>(null);
+  const [idMessageSurligne, setIdMessageSurligne] = useState<number | null>(null);
+  const [rechercheGlobale, setRechercheGlobale] = useState("");
 
   const token = localStorage.getItem("token") || sessionStorage.getItem("token");
 
@@ -76,7 +74,7 @@ function Groups() {
     headers: { Authorization: `Bearer ${token}` },
   };
 
-  const getLatestMessage = (group: Group) => {
+  const recupererDernierMessage = (group: Group) => {
     if (!group.messages || group.messages.length === 0) return null;
     return group.messages.reduce((latest: Message, msg: Message) => {
       return new Date(msg.created_at).getTime() > new Date(latest.created_at).getTime()
@@ -85,20 +83,20 @@ function Groups() {
     });
   };
 
-  const sortGroupsByRecent = (items: Group[], currentUserId?: number) =>
+  const trierGroupesParRecence = (items: Group[], utilisateurActuelId?: number) =>
     [...items].sort((a, b) => {
       const aHasUnread = (a.messages || []).some((msg) => {
-        if (!currentUserId || msg.expediteur_id === currentUserId) return false;
+        if (!utilisateurActuelId || msg.expediteur_id === utilisateurActuelId) return false;
         const isRead = (msg.lecteurs || []).some(
-          (reader) => reader.id === currentUserId && !!reader.pivot?.lu_a
+          (reader) => reader.id === utilisateurActuelId && !!reader.pivot?.lu_a
         );
         return !isRead;
       });
 
       const bHasUnread = (b.messages || []).some((msg) => {
-        if (!currentUserId || msg.expediteur_id === currentUserId) return false;
+        if (!utilisateurActuelId || msg.expediteur_id === utilisateurActuelId) return false;
         const isRead = (msg.lecteurs || []).some(
-          (reader) => reader.id === currentUserId && !!reader.pivot?.lu_a
+          (reader) => reader.id === utilisateurActuelId && !!reader.pivot?.lu_a
         );
         return !isRead;
       });
@@ -107,13 +105,13 @@ function Groups() {
         return aHasUnread ? -1 : 1;
       }
 
-      const aLatest = getLatestMessage(a)?.created_at || a.updated_at || a.created_at || 0;
-      const bLatest = getLatestMessage(b)?.created_at || b.updated_at || b.created_at || 0;
+      const aLatest = recupererDernierMessage(a)?.created_at || a.updated_at || a.created_at || 0;
+      const bLatest = recupererDernierMessage(b)?.created_at || b.updated_at || b.created_at || 0;
 
       return new Date(bLatest).getTime() - new Date(aLatest).getTime();
     });
 
-  const formatGroupListTime = (dateValue?: string) => {
+  const formaterHeureListeGroupes = (dateValue?: string) => {
     if (!dateValue) return "";
     const date = new Date(dateValue);
     if (Number.isNaN(date.getTime())) return "";
@@ -137,132 +135,118 @@ function Groups() {
     });
   };
 
-  const hasUnreadMessages = (group: Group, currentUserId?: number) => {
-    if (!currentUserId) return false;
+  const aMessagesNonLus = (group: Group, utilisateurActuelId?: number) => {
+    if (!utilisateurActuelId) return false;
 
     return (group.messages || []).some((msg) => {
-      if (msg.expediteur_id === currentUserId) return false;
+      if (msg.expediteur_id === utilisateurActuelId) return false;
 
-      const isReadByCurrentUser = (msg.lecteurs || []).some(
-        (reader) => reader.id === currentUserId && !!reader.pivot?.lu_a
+      const estLuParUtilisateurActuel = (msg.lecteurs || []).some(
+        (reader) => reader.id === utilisateurActuelId && !!reader.pivot?.lu_a
       );
 
-      return !isReadByCurrentUser;
+      return !estLuParUtilisateurActuel;
     });
   };
 
-  const getUnreadCount = (group: Group, currentUserId?: number) => {
-    if (!currentUserId) return 0;
+  const recupererNombreNonLus = (group: Group, utilisateurActuelId?: number) => {
+    if (!utilisateurActuelId) return 0;
 
     return (group.messages || []).filter((msg) => {
-      if (msg.expediteur_id === currentUserId) return false;
+      if (msg.expediteur_id === utilisateurActuelId) return false;
 
-      const isReadByCurrentUser = (msg.lecteurs || []).some(
-        (reader) => reader.id === currentUserId && !!reader.pivot?.lu_a
+      const estLuParUtilisateurActuel = (msg.lecteurs || []).some(
+        (reader) => reader.id === utilisateurActuelId && !!reader.pivot?.lu_a
       );
 
-      return !isReadByCurrentUser;
+      return !estLuParUtilisateurActuel;
     }).length;
   };
 
-  const normalizeForSearch = (value: string) =>
+  const normaliserPourRecherche = (value: string) =>
     (value || "")
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .trim();
 
-  const getFilteredGroups = (): Group[] => {
-    const query = normalizeForSearch(globalSearch);
-    if (!query) return groups;
+  const recupererGroupesFiltres = (): Group[] => {
+    const query = normaliserPourRecherche(rechercheGlobale);
+    if (!query) return groupes;
 
-    return groups.filter((group) => {
-      const name = normalizeForSearch(group.nom || "Groupe sans nom");
-      const latest = getLatestMessage(group);
-      const lastMsg = normalizeForSearch(latest?.message || "");
+    return groupes.filter((group) => {
+      const name = normaliserPourRecherche(group.nom || "Groupe sans nom");
+      const latest = recupererDernierMessage(group);
+      const lastMsg = normaliserPourRecherche(latest?.message || "");
       return name.includes(query) || lastMsg.includes(query);
     });
   };
 
-  const markGroupAsRead = async (groupId: number, currentUserId?: number) => {
-    if (!currentUserId) return;
+  const marquerGroupeCommeLu = async (groupId: number, utilisateurActuelId?: number) => {
+    if (!utilisateurActuelId) return;
 
     try {
-      // Mark as read on the backend
       await axios.post(`http://localhost:8000/api/conversations/${groupId}/read`, {}, authHeaders);
-
-      // Reload the group from the API to ensure messages show as read
       const refreshRes = await axios.get(
         `http://localhost:8000/api/conversations/${groupId}`,
         authHeaders
       );
 
-      setGroups((prev) =>
-        sortGroupsByRecent(
+      setGroupes((prev) =>
+        trierGroupesParRecence(
           prev.map((group) => (group.id === groupId ? refreshRes.data : group)),
-          currentUserId
+          utilisateurActuelId
         )
       );
-
-      // Update selected group if it's the one being read
-      if (selectedGroupId === groupId) {
-        setSelectedGroup(refreshRes.data);
+      if (groupeSelectionneId === groupId) {
+        setGroupeSelectionne(refreshRes.data);
       }
     } catch {
-      // Keep UI usable if read-sync fails
     }
   };
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!token) {
       navigate("/");
       return;
     }
-
-    // Get current user
     axios
       .get("http://localhost:8000/api/user", authHeaders)
       .then((res) => setUser(res.data))
       .catch(() => navigate("/"));
-
-    // Get all groups
     axios
       .get("http://localhost:8000/api/conversations?type=groupe", authHeaders)
       .then((res) => {
-        const sortedGroups = sortGroupsByRecent(res.data, user?.id);
-        setGroups(sortedGroups);
+        const sortedGroups = trierGroupesParRecence(res.data, user?.id);
+        setGroupes(sortedGroups);
 
         const convId = Number(searchParams.get("convId"));
         const msgId = Number(searchParams.get("msgId"));
         if (!Number.isNaN(convId) && convId > 0) {
           const targetGroup = sortedGroups.find((group: Group) => group.id === convId);
           if (targetGroup) {
-            setSelectedGroupId(targetGroup.id);
-            setSelectedGroup(targetGroup);
-            void markGroupAsRead(targetGroup.id, user?.id);
+            setGroupeSelectionneId(targetGroup.id);
+            setGroupeSelectionne(targetGroup);
+            void marquerGroupeCommeLu(targetGroup.id, user?.id);
             if (!Number.isNaN(msgId) && msgId > 0) {
-              setHighlightedMessageId(msgId);
+              setIdMessageSurligne(msgId);
             }
           }
         }
       })
       .catch(() => setError("Impossible de charger les groupes"))
       .finally(() => setLoading(false));
-
-    // Get all users for member selection
     axios
       .get("http://localhost:8000/api/users", authHeaders)
-      .then((res) => setAllUsers(res.data))
+      .then((res) => setUsers(res.data))
       .catch(() => console.error("Erreur lors du chargement des utilisateurs"));
   }, [navigate, token, searchParams]);
 
-  const handleCreateGroup = async (e: React.FormEvent) => {
+  const gererCreationGroupe = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setSuccess("");
 
-    if (!groupName.trim()) {
+    if (!nomGroupe.trim()) {
       setError("Le nom du groupe est requis");
       return;
     }
@@ -272,19 +256,19 @@ function Groups() {
         "http://localhost:8000/api/conversations",
         {
           type: "groupe",
-          nom: groupName,
-          users: selectedMembers,
+          nom: nomGroupe,
+          users: membresSelectionnes,
         },
         authHeaders
       );
 
-      const nextGroups = sortGroupsByRecent([...groups, res.data], user?.id);
-      setGroups(nextGroups);
-      setSelectedGroupId(res.data.id);
-      setSelectedGroup(res.data);
-      setGroupName("");
-      setSelectedMembers([]);
-      setShowCreateForm(false);
+      const nextGroups = trierGroupesParRecence([...groupes, res.data], user?.id);
+      setGroupes(nextGroups);
+      setGroupeSelectionneId(res.data.id);
+      setGroupeSelectionne(res.data);
+      setNomGroupe("");
+      setMembresSelectionnes([]);
+      setAfficherFormulaireCreation(false);
       setSuccess("Groupe créé avec succès!");
       setTimeout(() => setSuccess(""), 3000);
     } catch (err: any) {
@@ -292,43 +276,39 @@ function Groups() {
     }
   };
 
-  const toggleMemberSelection = (userId: number) => {
-    setSelectedMembers((prev) =>
+  const basculerSelectionMembre = (userId: number) => {
+    setMembresSelectionnes((prev) =>
       prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
     );
   };
 
-  const handleSelectGroup = (group: Group) => {
-    setSelectedGroupId(group.id);
-    setSelectedGroup(group);
-    setShowGroupMenu(false);
-    setDeleteMode(false);
-    setShowMembersPanel(false);
-    setShowSettingsPanel(false);
-    setSettingsName(group.nom || "");
-    setSettingsPhotoFile(null);
-    setHighlightedMessageId(null);
-    void markGroupAsRead(group.id, user?.id);
+  const gererSelectionGroupe = (group: Group) => {
+    setGroupeSelectionneId(group.id);
+    setGroupeSelectionne(group);
+    setAfficherMenuGroupe(false);
+    setModeSuppression(false);
+    setAfficherPanneauMembres(false);
+    setAfficherPanneauParametres(false);
+    setNomParametres(group.nom || "");
+    setPhotoParametresFichier(null);
+    setIdMessageSurligne(null);
+    void marquerGroupeCommeLu(group.id, user?.id);
   };
 
-  const getSenderName = (senderId: number) => {
+  const recupererNomExpediteur = (senderId: number) => {
     if (senderId === user?.id) return "Vous";
-    return selectedGroup?.users?.find((member) => member.id === senderId)?.name || "Utilisateur";
+    return groupeSelectionne?.users?.find((member) => member.id === senderId)?.name || "Utilisateur";
   };
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!selectedGroupId || !user?.id) return;
-    void markGroupAsRead(selectedGroupId, user.id);
-  }, [selectedGroupId, user?.id]);
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!groupeSelectionneId || !user?.id) return;
+    void marquerGroupeCommeLu(groupeSelectionneId, user.id);
+  }, [groupeSelectionneId, user?.id]);
   useEffect(() => {
     if (!user?.id) return;
-    setGroups((prev) => sortGroupsByRecent(prev, user.id));
+    setGroupes((prev) => trierGroupesParRecence(prev, user.id));
   }, [user?.id]);
 
-  const formatMessageTime = (dateValue: string) => {
+  const formaterHeureMessage = (dateValue: string) => {
     const date = new Date(dateValue);
     if (Number.isNaN(date.getTime())) return "";
 
@@ -359,13 +339,13 @@ function Groups() {
   };
 
   useEffect(() => {
-    if (!highlightedMessageId) return;
+    if (!idMessageSurligne) return;
 
     let attempts = 0;
     const maxAttempts = 8;
 
     const timer = setInterval(() => {
-      const target = document.getElementById(`group-message-${highlightedMessageId}`);
+      const target = document.getElementById(`group-message-${idMessageSurligne}`);
       attempts += 1;
 
       if (target) {
@@ -377,26 +357,26 @@ function Groups() {
     }, 180);
 
     const clearHighlightTimer = setTimeout(() => {
-      setHighlightedMessageId(null);
+      setIdMessageSurligne(null);
     }, 3500);
 
     return () => {
       clearInterval(timer);
       clearTimeout(clearHighlightTimer);
     };
-  }, [highlightedMessageId, selectedGroup]);
+  }, [idMessageSurligne, groupeSelectionne]);
 
   const isSelectedGroupCreator =
-    !!selectedGroup && Number(selectedGroup.cree_par) === Number(user?.id);
+    !!groupeSelectionne && Number(groupeSelectionne.cree_par) === Number(user?.id);
 
-  const getGroupAvatar = (group: Group) =>
+  const recupererAvatarGroupe = (group: Group) =>
     (group.nom || "G").charAt(0).toUpperCase();
 
-  const getGroupPhoto = (group: Group) => {
-    return getGroupPhotoUrl(group.photo);
+  const recupererPhotoGroupe = (group: Group) => {
+    return recupererPhotoGroupeUrl(group.photo);
   };
 
-  const getLastMessage = (group: Group) => {
+  const getDernierMessage = (group: Group) => {
     const lastMsg = group.messages?.[group.messages.length - 1];
     if (!lastMsg) return "Pas de messages";
     return lastMsg.message.length > 50
@@ -404,21 +384,21 @@ function Groups() {
       : lastMsg.message;
   };
 
-  const sendMessage = async (e: React.FormEvent) => {
+  const envoyerMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGroupId || !messageText.trim()) return;
+    if (!groupeSelectionneId || !texteMessage.trim()) return;
 
     try {
       const res = await axios.post(
         "http://localhost:8000/api/messages",
         {
-          conversation_id: selectedGroupId,
-          message: messageText.trim(),
+          conversation_id: groupeSelectionneId,
+          message: texteMessage.trim(),
         },
         authHeaders
       );
 
-      setSelectedGroup((prev) => {
+      setGroupeSelectionne((prev) => {
         if (!prev) return null;
         return {
           ...prev,
@@ -427,10 +407,10 @@ function Groups() {
         };
       });
 
-      setGroups((prev) =>
-        sortGroupsByRecent(
+      setGroupes((prev) =>
+        trierGroupesParRecence(
           prev.map((g) =>
-            g.id === selectedGroupId
+            g.id === groupeSelectionneId
               ? {
                   ...g,
                   messages: [...(g.messages || []), res.data],
@@ -442,13 +422,13 @@ function Groups() {
         )
       );
 
-      setMessageText("");
+      setTexteMessage("");
     } catch (err: any) {
       setError(err.response?.data?.message || "Impossible d'envoyer le message");
     }
   };
 
-  const handleLeaveGroup = async (groupId: number) => {
+  const gererQuitterGroupe = async (groupId: number) => {
     if (!window.confirm("Êtes-vous sûr de vouloir quitter ce groupe?")) return;
     try {
       await axios.post(
@@ -456,10 +436,10 @@ function Groups() {
         {},
         authHeaders
       );
-      setGroups(sortGroupsByRecent(groups.filter((g) => g.id !== groupId), user?.id));
-      if (selectedGroupId === groupId) {
-        setSelectedGroupId(null);
-        setSelectedGroup(null);
+      setGroupes(trierGroupesParRecence(groupes.filter((g) => g.id !== groupId), user?.id));
+      if (groupeSelectionneId === groupId) {
+        setGroupeSelectionneId(null);
+        setGroupeSelectionne(null);
       }
       setSuccess("Vous avez quitté le groupe!");
       setTimeout(() => setSuccess(""), 3000);
@@ -467,19 +447,17 @@ function Groups() {
       setError(err.response?.data?.message || "Erreur lors du retrait");
     }
   };
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleDeleteGroup = async (groupId: number) => {
+  const gererSupprimerGroupe = async (groupId: number) => {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce groupe? Cette action est irréversible.")) return;
     try {
       await axios.delete(
         `http://localhost:8000/api/conversations/${groupId}/delete-group`,
         authHeaders
       );
-      setGroups(sortGroupsByRecent(groups.filter((g) => g.id !== groupId), user?.id));
-      if (selectedGroupId === groupId) {
-        setSelectedGroupId(null);
-        setSelectedGroup(null);
+      setGroupes(trierGroupesParRecence(groupes.filter((g) => g.id !== groupId), user?.id));
+      if (groupeSelectionneId === groupId) {
+        setGroupeSelectionneId(null);
+        setGroupeSelectionne(null);
       }
       setSuccess("Groupe supprimé!");
       setTimeout(() => setSuccess(""), 3000);
@@ -488,7 +466,7 @@ function Groups() {
     }
   };
 
-  const handleRemoveMember = async (groupId: number, userId: number) => {
+  const gererRetirerMembre = async (groupId: number, userId: number) => {
     if (!isSelectedGroupCreator) return;
 
     try {
@@ -498,9 +476,9 @@ function Groups() {
         authHeaders
       );
 
-      setSelectedGroup(res.data.conversation);
-      setGroups((prev) =>
-        sortGroupsByRecent(prev.map((g) => (g.id === groupId ? res.data.conversation : g)), user?.id)
+      setGroupeSelectionne(res.data.conversation);
+      setGroupes((prev) =>
+        trierGroupesParRecence(prev.map((g) => (g.id === groupId ? res.data.conversation : g)), user?.id)
       );
       setSuccess("Membre retiré!");
       setTimeout(() => setSuccess(""), 3000);
@@ -509,14 +487,14 @@ function Groups() {
     }
   };
 
-  const deleteMessage = async (messageId: number) => {
-    if (!selectedGroupId || !isSelectedGroupCreator) return;
+  const supprimerMessage = async (messageId: number) => {
+    if (!groupeSelectionneId || !isSelectedGroupCreator) return;
     if (!window.confirm("Supprimer ce message ?")) return;
 
     try {
       await axios.delete(`http://localhost:8000/api/messages/${messageId}`, authHeaders);
 
-      setSelectedGroup((prev) => {
+      setGroupeSelectionne((prev) => {
         if (!prev) return null;
         return {
           ...prev,
@@ -524,10 +502,10 @@ function Groups() {
         };
       });
 
-      setGroups((prev) =>
-        sortGroupsByRecent(
+      setGroupes((prev) =>
+        trierGroupesParRecence(
           prev.map((g) => {
-            if (g.id !== selectedGroupId) return g;
+            if (g.id !== groupeSelectionneId) return g;
             const remainingMessages = (g.messages || []).filter((m) => m.id !== messageId);
             const lastRemaining = remainingMessages[remainingMessages.length - 1];
             return {
@@ -544,21 +522,21 @@ function Groups() {
     }
   };
 
-  const handleUpdateGroupSettings = async (e: React.FormEvent) => {
+  const gererMiseAJourParametresGroupe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGroup || !isSelectedGroupCreator) return;
+    if (!groupeSelectionne || !isSelectedGroupCreator) return;
 
     try {
       setError("");
       const formData = new FormData();
       formData.append("_method", "PUT");
-      formData.append("nom", settingsName.trim());
-      if (settingsPhotoFile) {
-        formData.append("photo", settingsPhotoFile);
+      formData.append("nom", nomParametres.trim());
+      if (photoParametresFichier) {
+        formData.append("photo", photoParametresFichier);
       }
 
       const res = await axios.post(
-        `http://localhost:8000/api/conversations/${selectedGroup.id}`,
+        `http://localhost:8000/api/conversations/${groupeSelectionne.id}`,
         formData,
         {
           headers: {
@@ -568,14 +546,14 @@ function Groups() {
         }
       );
 
-      setSelectedGroup(res.data);
-      setGroups((prev) =>
-        sortGroupsByRecent(prev.map((g) => (g.id === selectedGroup.id ? res.data : g)), user?.id)
+      setGroupeSelectionne(res.data);
+      setGroupes((prev) =>
+        trierGroupesParRecence(prev.map((g) => (g.id === groupeSelectionne.id ? res.data : g)), user?.id)
       );
       setSuccess("Paramètres du groupe mis à jour");
       setTimeout(() => setSuccess(""), 3000);
-      setShowSettingsPanel(false);
-      setSettingsPhotoFile(null);
+      setAfficherPanneauParametres(false);
+      setPhotoParametresFichier(null);
     } catch (err: any) {
       setError(err.response?.data?.message || "Impossible de mettre à jour le groupe");
     }
@@ -587,7 +565,7 @@ function Groups() {
 
   return (
     <div className="app-dashboard">
-      <NavHorizontale user={user} onSearch={setGlobalSearch} />
+      <NavHorizontale user={user} onSearch={setRechercheGlobale} />
       <div className="app-content">
         <NavVerticale user={user} activeKey="groupes" />
 
@@ -595,9 +573,9 @@ function Groups() {
           {error && <p className="error" style={{ color: "red", marginBottom: "1rem" }}>{error}</p>}
           {success && <p className="success" style={{ color: "green", marginBottom: "1rem" }}>{success}</p>}
 
-          {!showCreateForm && (
+          {!afficherFormulaireCreation && (
             <button
-              onClick={() => setShowCreateForm(true)}
+              onClick={() => setAfficherFormulaireCreation(true)}
               style={{
                 padding: "0.75rem 1.5rem",
                 marginBottom: "1.5rem",
@@ -613,9 +591,9 @@ function Groups() {
             </button>
           )}
 
-          {showCreateForm && (
+          {afficherFormulaireCreation && (
             <form
-              onSubmit={handleCreateGroup}
+              onSubmit={gererCreationGroupe}
               style={{
                 marginBottom: "2rem",
                 padding: "1.5rem",
@@ -629,8 +607,8 @@ function Groups() {
                 </label>
                 <input
                   type="text"
-                  value={groupName}
-                  onChange={(e) => setGroupName(e.target.value)}
+                  value={nomGroupe}
+                  onChange={(e) => setNomGroupe(e.target.value)}
                   placeholder="Entrez le nom du groupe"
                   style={{
                     width: "100%",
@@ -656,7 +634,7 @@ function Groups() {
                     backgroundColor: "white",
                   }}
                 >
-                  {allUsers
+                  {users
                     .filter((u) => u.id !== user.id)
                     .map((u) => (
                       <div
@@ -671,8 +649,8 @@ function Groups() {
                         <input
                           type="checkbox"
                           id={`member-${u.id}`}
-                          checked={selectedMembers.includes(u.id)}
-                          onChange={() => toggleMemberSelection(u.id)}
+                          checked={membresSelectionnes.includes(u.id)}
+                          onChange={() => basculerSelectionMembre(u.id)}
                           style={{ marginRight: "0.75rem", cursor: "pointer" }}
                         />
                         <label
@@ -704,9 +682,9 @@ function Groups() {
                 <button
                   type="button"
                   onClick={() => {
-                    setShowCreateForm(false);
-                    setGroupName("");
-                    setSelectedMembers([]);
+                    setAfficherFormulaireCreation(false);
+                    setNomGroupe("");
+                    setMembresSelectionnes([]);
                   }}
                   style={{
                     padding: "0.75rem 1.5rem",
@@ -738,24 +716,24 @@ function Groups() {
               }}
             >
               <div className="whatsapp-list" style={{ flex: 1, overflowY: "auto" }}>
-                {getFilteredGroups().length === 0 ? (
+                {recupererGroupesFiltres().length === 0 ? (
                   <div style={{ padding: "2rem", textAlign: "center", color: "#666" }}>
-                    {globalSearch.trim() ? "Aucun groupe trouvé" : "Aucun groupe disponible"}
+                    {rechercheGlobale.trim() ? "Aucun groupe trouvé" : "Aucun groupe disponible"}
                   </div>
                 ) : (
-                  getFilteredGroups().map((group) => {
-                    const latestMessage = getLatestMessage(group);
-                    const unreadCount = getUnreadCount(group, user?.id);
-                    const isUnread = hasUnreadMessages(group, user?.id);
+                  recupererGroupesFiltres().map((group) => {
+                    const latestMessage = recupererDernierMessage(group);
+                    const unreadCount = recupererNombreNonLus(group, user?.id);
+                    const isUnread = aMessagesNonLus(group, user?.id);
 
                     return (
                       <div
                         key={group.id}
                         className="whatsapp-item"
-                        onClick={() => handleSelectGroup(group)}
+                        onClick={() => gererSelectionGroupe(group)}
                         style={{
                           cursor: "pointer",
-                          backgroundColor: selectedGroupId === group.id ? "#f0f0f0" : "transparent",
+                          backgroundColor: groupeSelectionneId === group.id ? "#f0f0f0" : "transparent",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
@@ -763,9 +741,9 @@ function Groups() {
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0, flex: 1 }}>
-                          {getGroupPhoto(group) ? (
+                          {recupererPhotoGroupe(group) ? (
                             <img
-                              src={getGroupPhoto(group)}
+                              src={recupererPhotoGroupe(group)}
                               alt="Profil du groupe"
                               style={{
                                 width: "56px",
@@ -776,7 +754,7 @@ function Groups() {
                               }}
                             />
                           ) : (
-                            <div className="whatsapp-avatar">{getGroupAvatar(group)}</div>
+                            <div className="whatsapp-avatar">{recupererAvatarGroupe(group)}</div>
                           )}
                           <div className="whatsapp-content">
                             <div className="whatsapp-header">
@@ -787,7 +765,7 @@ function Groups() {
                                 className="whatsapp-time"
                                 style={{ color: isUnread ? "#15803d" : undefined, fontWeight: isUnread ? 700 : 500 }}
                               >
-                                {formatGroupListTime(latestMessage?.created_at || group.updated_at)}
+                                {formaterHeureListeGroupes(latestMessage?.created_at || group.updated_at)}
                               </span>
                             </div>
                             <div
@@ -797,7 +775,7 @@ function Groups() {
                                 color: isUnread ? "#0f172a" : "#64748b",
                               }}
                             >
-                              {getLastMessage(group)}
+                              {getDernierMessage(group)}
                             </div>
                           </div>
                         </div>
@@ -829,7 +807,7 @@ function Groups() {
               </div>
             </div>
 
-            {selectedGroup ? (
+            {groupeSelectionne ? (
               <div
                 style={{
                   display: "flex",
@@ -865,22 +843,22 @@ function Groups() {
                         fontSize: "1rem",
                       }}
                     >
-                      {getGroupPhoto(selectedGroup) ? (
+                      {recupererPhotoGroupe(groupeSelectionne) ? (
                         <img
-                          src={getGroupPhoto(selectedGroup)}
+                          src={recupererPhotoGroupe(groupeSelectionne)}
                           alt="Profil du groupe"
                           style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
                         />
                       ) : (
-                        getGroupAvatar(selectedGroup)
+                        recupererAvatarGroupe(groupeSelectionne)
                       )}
                     </div>
                     <div>
                       <h2 style={{ margin: 0, color: "#0f172a", fontSize: "1.1rem" }}>
-                        {selectedGroup.nom || "Groupe"}
+                        {groupeSelectionne.nom || "Groupe"}
                       </h2>
                       <p style={{ margin: 0, fontSize: "0.82rem", color: "#64748b" }}>
-                        {selectedGroup.users?.length || 0} membres
+                        {groupeSelectionne.users?.length || 0} membres
                       </p>
                     </div>
                   </div>
@@ -888,7 +866,7 @@ function Groups() {
                   <div style={{ position: "relative" }}>
                     <button
                       type="button"
-                      onClick={() => setShowGroupMenu((prev) => !prev)}
+                      onClick={() => setAfficherMenuGroupe((prev) => !prev)}
                       aria-label="Menu groupe"
                       style={{
                         width: "36px",
@@ -909,7 +887,7 @@ function Groups() {
                       <span style={{ width: "4px", height: "4px", borderRadius: "50%", backgroundColor: "#0f172a" }} />
                     </button>
 
-                    {showGroupMenu && (
+                    {afficherMenuGroupe && (
                       <div
                         style={{
                           position: "absolute",
@@ -927,8 +905,8 @@ function Groups() {
                         <button
                           type="button"
                           onClick={() => {
-                            setShowMembersPanel((prev) => !prev);
-                            setShowGroupMenu(false);
+                            setAfficherPanneauMembres((prev) => !prev);
+                            setAfficherMenuGroupe(false);
                           }}
                           style={{
                             width: "100%",
@@ -948,8 +926,8 @@ function Groups() {
                           <button
                             type="button"
                             onClick={() => {
-                              setShowSettingsPanel((prev) => !prev);
-                              setShowGroupMenu(false);
+                              setAfficherPanneauParametres((prev) => !prev);
+                              setAfficherMenuGroupe(false);
                             }}
                             style={{
                               width: "100%",
@@ -970,8 +948,8 @@ function Groups() {
                           <button
                             type="button"
                             onClick={() => {
-                              setDeleteMode((prev) => !prev);
-                              setShowGroupMenu(false);
+                              setModeSuppression((prev) => !prev);
+                              setAfficherMenuGroupe(false);
                             }}
                             style={{
                               width: "100%",
@@ -981,18 +959,18 @@ function Groups() {
                               backgroundColor: "white",
                               cursor: "pointer",
                               fontWeight: 600,
-                              color: deleteMode ? "#7f1d1d" : "#0f172a",
+                              color: modeSuppression ? "#7f1d1d" : "#0f172a",
                             }}
                           >
-                            {deleteMode ? "Annuler" : "Supprimer des messages"}
+                            {modeSuppression ? "Annuler" : "Supprimer des messages"}
                           </button>
                         )}
 
                         <button
                           type="button"
                           onClick={() => {
-                            setShowGroupMenu(false);
-                            handleLeaveGroup(selectedGroup.id);
+                            setAfficherMenuGroupe(false);
+                            gererQuitterGroupe(groupeSelectionne.id);
                           }}
                           style={{
                             width: "100%",
@@ -1012,7 +990,7 @@ function Groups() {
                   </div>
                 </div>
 
-                {showMembersPanel && (
+                {afficherPanneauMembres && (
                   <div
                     style={{
                       margin: "0 1rem",
@@ -1031,11 +1009,11 @@ function Groups() {
                       }}
                     >
                       <strong style={{ fontSize: "0.9rem", color: "#0f172a" }}>
-                        Membres ({selectedGroup.users?.length || 0})
+                        Membres ({groupeSelectionne.users?.length || 0})
                       </strong>
                       <button
                         type="button"
-                        onClick={() => setShowMembersPanel(false)}
+                        onClick={() => setAfficherPanneauMembres(false)}
                         style={{
                           border: "none",
                           background: "transparent",
@@ -1049,7 +1027,7 @@ function Groups() {
                     </div>
 
                     <div style={{ display: "grid", gap: "0.4rem" }}>
-                      {(selectedGroup.users || []).map((member) => (
+                      {(groupeSelectionne.users || []).map((member) => (
                         <div
                           key={member.id}
                           style={{
@@ -1066,7 +1044,7 @@ function Groups() {
                           {isSelectedGroupCreator && member.id !== user?.id && (
                             <button
                               type="button"
-                              onClick={() => handleRemoveMember(selectedGroup.id, member.id)}
+                              onClick={() => gererRetirerMembre(groupeSelectionne.id, member.id)}
                               style={{
                                 border: "none",
                                 borderRadius: "6px",
@@ -1087,9 +1065,9 @@ function Groups() {
                   </div>
                 )}
 
-                {showSettingsPanel && isSelectedGroupCreator && (
+                {afficherPanneauParametres && isSelectedGroupCreator && (
                   <form
-                    onSubmit={handleUpdateGroupSettings}
+                    onSubmit={gererMiseAJourParametresGroupe}
                     style={{
                       margin: "0 1rem",
                       border: "1px solid #e2e8f0",
@@ -1106,15 +1084,15 @@ function Groups() {
                       <span style={{ fontSize: "0.85rem", color: "#334155", minWidth: "70px" }}>
                         Aperçu
                       </span>
-                      {settingsPhotoFile ? (
+                      {photoParametresFichier ? (
                         <img
-                          src={URL.createObjectURL(settingsPhotoFile)}
+                          src={URL.createObjectURL(photoParametresFichier)}
                           alt="Apercu du groupe"
                           style={{ width: "46px", height: "46px", borderRadius: "50%", objectFit: "cover", border: "1px solid #cbd5e1" }}
                         />
-                      ) : getGroupPhotoUrl(selectedGroup.photo) ? (
+                      ) : recupererPhotoGroupeUrl(groupeSelectionne.photo) ? (
                         <img
-                          src={getGroupPhotoUrl(selectedGroup.photo)}
+                          src={recupererPhotoGroupeUrl(groupeSelectionne.photo)}
                           alt="Apercu actuel du groupe"
                           style={{ width: "46px", height: "46px", borderRadius: "50%", objectFit: "cover", border: "1px solid #cbd5e1" }}
                         />
@@ -1125,8 +1103,8 @@ function Groups() {
 
                     <input
                       type="text"
-                      value={settingsName}
-                      onChange={(e) => setSettingsName(e.target.value)}
+                      value={nomParametres}
+                      onChange={(e) => setNomParametres(e.target.value)}
                       placeholder="Nom du groupe"
                       style={{
                         padding: "0.6rem",
@@ -1142,7 +1120,7 @@ function Groups() {
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => setSettingsPhotoFile(e.target.files?.[0] || null)}
+                        onChange={(e) => setPhotoParametresFichier(e.target.files?.[0] || null)}
                         style={{
                           padding: "0.6rem",
                           border: "1px solid #e2e8f0",
@@ -1154,9 +1132,9 @@ function Groups() {
                         Sélectionne une image pour remplacer la photo de profil du groupe.
                       </span>
                     </div>
-                    {settingsPhotoFile && (
+                    {photoParametresFichier && (
                       <span style={{ fontSize: "0.8rem", color: "#475569" }}>
-                        Fichier sélectionné: {settingsPhotoFile.name}
+                        Fichier sélectionné: {photoParametresFichier.name}
                       </span>
                     )}
                     <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -1176,7 +1154,7 @@ function Groups() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setShowSettingsPanel(false)}
+                        onClick={() => setAfficherPanneauParametres(false)}
                         style={{
                           border: "1px solid #cbd5e1",
                           borderRadius: "6px",
@@ -1204,12 +1182,12 @@ function Groups() {
                     minHeight: 0,
                   }}
                 >
-                  {(selectedGroup.messages || []).length === 0 ? (
+                  {(groupeSelectionne.messages || []).length === 0 ? (
                     <div style={{ textAlign: "center", color: "#999", margin: "auto" }}>
                       Aucun message. Commencez la discussion!
                     </div>
                   ) : (
-                    (selectedGroup.messages || []).map((msg) => (
+                    (groupeSelectionne.messages || []).map((msg) => (
                       <div
                         key={msg.id}
                         id={`group-message-${msg.id}`}
@@ -1220,10 +1198,10 @@ function Groups() {
                           gap: "0.5rem",
                         }}
                       >
-                        {deleteMode && isSelectedGroupCreator && (
+                        {modeSuppression && isSelectedGroupCreator && (
                           <button
                             type="button"
-                            onClick={() => deleteMessage(msg.id)}
+                            onClick={() => supprimerMessage(msg.id)}
                             title="Supprimer le message"
                             style={{
                               border: "none",
@@ -1248,11 +1226,11 @@ function Groups() {
                             color: msg.expediteur_id === user.id ? "white" : "#000",
                             wordWrap: "break-word",
                             outline:
-                              highlightedMessageId === msg.id
+                              idMessageSurligne === msg.id
                                 ? "2px solid #f59e0b"
                                 : "none",
                             boxShadow:
-                              highlightedMessageId === msg.id
+                              idMessageSurligne === msg.id
                                 ? "0 0 0 3px rgba(245, 158, 11, 0.2)"
                                 : "none",
                           }}
@@ -1265,7 +1243,7 @@ function Groups() {
                               opacity: 0.9,
                             }}
                           >
-                            {getSenderName(msg.expediteur_id)}
+                            {recupererNomExpediteur(msg.expediteur_id)}
                           </div>
                           {msg.message}
                           <div
@@ -1276,7 +1254,7 @@ function Groups() {
                               textAlign: msg.expediteur_id === user.id ? "right" : "left",
                             }}
                           >
-                            {formatMessageTime(msg.created_at)}
+                            {formaterHeureMessage(msg.created_at)}
                           </div>
                         </div>
                       </div>
@@ -1285,7 +1263,7 @@ function Groups() {
                 </div>
 
                 <form
-                  onSubmit={sendMessage}
+                  onSubmit={envoyerMessage}
                   style={{
                     display: "grid",
                     gridTemplateColumns: "1fr auto",
@@ -1296,8 +1274,8 @@ function Groups() {
                 >
                   <input
                     type="text"
-                    value={messageText}
-                    onChange={(e) => setMessageText(e.target.value)}
+                    value={texteMessage}
+                    onChange={(e) => setTexteMessage(e.target.value)}
                     placeholder="Écrire un message dans le groupe..."
                     style={{
                       padding: "0.75rem",

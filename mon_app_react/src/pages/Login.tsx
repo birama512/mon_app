@@ -14,11 +14,9 @@ function Login(){
     useEffect(() => {
         const savedEmail = localStorage.getItem("savedEmail");
         const savedSouvenir = localStorage.getItem("souvenir") === "true";
-
         if (savedEmail) {
             setEmail(savedEmail);
         }
-
         setSouvenir(savedSouvenir);
     }, []);
 
@@ -30,7 +28,6 @@ function Login(){
         try {
             const reponse=await axios.post("http://localhost:8000/api/login",{email:email,password:password});
             const token=reponse.data.token;
-
             if (souvenir) {
                 localStorage.setItem("token",token);
                 localStorage.setItem("savedEmail", email);
@@ -40,7 +37,6 @@ function Login(){
                 localStorage.removeItem("savedEmail");
                 localStorage.setItem("souvenir", "false");
             }
-
             navigate("/dashboard");
         } catch (error:any) {
             setErreur("Email ou mot de passe incorrecte");

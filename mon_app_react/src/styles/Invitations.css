@@ -1,4 +1,4 @@
-/* Invitations Page */
+
 .invitations-container {
   display: flex;
   flex-direction: column;
@@ -17,14 +17,14 @@
   color: #1f3a68;
 }
 
-/* Invitation Grid */
+
 .invitations-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 1rem;
 }
 
-/* Invitation Card */
+
 .invitation-card {
   border: 1px solid #dbe4f0;
   border-radius: 12px;
@@ -71,7 +71,7 @@
   white-space: nowrap;
 }
 
-/* Invitation Actions */
+
 .invitation-actions {
   display: flex;
   gap: 0.5rem;
@@ -103,14 +103,14 @@
   color: white;
 }
 
-/* Empty State */
+
 .empty-invitations {
   padding: 2rem;
   text-align: center;
   color: #5f748f;
 }
 
-/* Responsive */
+
 @media (max-width: 1000px) {
   .invitations-grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

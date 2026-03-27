@@ -19,12 +19,7 @@ class NotificationController extends Controller
             return response()->json(['message' => 'Non authentifie'], 401);
         }
 
-        return response()->json(
-            Notification::with('conversation:id,type')
-                ->where('user_id', $user->id)
-                ->latest()
-                ->get()
-        );
+        return response()->json(Notification::with('conversation:id,type')->where('user_id', $user->id)->latest()->get());
     }
 
     /**
@@ -56,10 +51,7 @@ class NotificationController extends Controller
         return response()->json($notification);
     }
 
-    /**
-     * Mark all current user's notifications as read.
-     */
-    public function markAllAsRead()
+    public function marquerToutCommeLu()
     {
         $userId = Auth::id();
 

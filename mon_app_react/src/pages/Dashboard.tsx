@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import NavHorizontale from "../composants/NavHorizontale.jsx";
 import NavVerticale from "../composants/NavVerticale.tsx";
-import CarteKPI from "../composants/CarteKPI.tsx";
 import '../styles/Dashboard.css';
 
 type AppUser = {
@@ -44,7 +43,7 @@ function Dashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState<AppUser | null>(null);
   const [users, setUsers] = useState<AppUser[]>([]);
-  const [recentConversations, setRecentConversations] = useState<Conversation[]>([]);
+  const [recentesConversations, setRecentesConversations] = useState<Conversation[]>([]);
   const [kpis, setKpis] = useState<Kpis>({
     users: 0,
     conversations: 0,
@@ -54,65 +53,66 @@ function Dashboard() {
   });
   const [loading, setLoading] = useState(true);
   const [error] = useState("");
-
   const authToken = localStorage.getItem("token") || sessionStorage.getItem("token");
-
   useEffect(() => {
-    const fetchDashboardData = async () => {
+    const recupererDonneesTableauBord = async () => {
       if (!authToken) {
         navigate("/");
         return;
       }
 
       try {
-        const authHeaders = { Authorization: `Bearer ${authToken}` };
-        const currentUserRes = await axios.get("http://localhost:8000/api/user", {
-          headers: authHeaders,
+        const entetesAuth = { Authorization: `Bearer ${authToken}` };
+        const utilisateurActuelRes = await axios.get("http://localhost:8000/api/user", {
+          headers: entetesAuth,
         });
 
-        const currentUser = currentUserRes.data as AppUser;
-        setUser(currentUser);
+        const utilisateurActuel = utilisateurActuelRes.data as AppUser;
+        setUser(utilisateurActuel);
 
-        const requests = [
-          axios.get("http://localhost:8000/api/conversations", { headers: authHeaders }),
-          axios.get("http://localhost:8000/api/notifications", { headers: authHeaders }),
+        const requetes = [
+          axios.get("http://localhost:8000/api/conversations", { headers: entetesAuth }),
+          axios.get("http://localhost:8000/api/notifications", { headers: entetesAuth }),
         ];
 
-        if (currentUser.role === "admin") {
-          requests.push(axios.get("http://localhost:8000/api/users", { headers: authHeaders }));
+        if (utilisateurActuel.role === "admin") {
+          requetes.push(axios.get("http://localhost:8000/api/users", { headers: entetesAuth }));
         }
 
-        const settled = await Promise.allSettled(requests);
+        const resultats = await Promise.allSettled(requetes);
 
-        const conversationsRes = settled[0];
-        const notificationsRes = settled[1];
-        const usersRes = settled[2];
+        const reponseConversations = resultats[0];
+        const reponseNotifications = resultats[1];
+        const reponseUtilisateurs = resultats[2];
 
-        const usersData: AppUser[] =
-          usersRes && usersRes.status === "fulfilled" && Array.isArray(usersRes.value.data)
-            ? usersRes.value.data
+        const donneesUtilisateurs: AppUser[] =
+          reponseUtilisateurs &&
+          reponseUtilisateurs.status === "fulfilled" &&
+          Array.isArray(reponseUtilisateurs.value.data)
+            ? reponseUtilisateurs.value.data
             : [];
 
-        const conversationsData: Conversation[] =
-          conversationsRes.status === "fulfilled" && Array.isArray(conversationsRes.value.data)
-            ? conversationsRes.value.data
+        const donneesConversations: Conversation[] =
+          reponseConversations.status === "fulfilled" &&
+          Array.isArray(reponseConversations.value.data)
+            ? reponseConversations.value.data
             : [];
 
-        const notificationsCount =
-          notificationsRes &&
-          notificationsRes.status === "fulfilled" &&
-          Array.isArray(notificationsRes.value.data)
-            ? notificationsRes.value.data.filter((item: { est_lu?: boolean }) => !item.est_lu)
+        const nombreNotifications =
+          reponseNotifications &&
+          reponseNotifications.status === "fulfilled" &&
+          Array.isArray(reponseNotifications.value.data)
+            ? reponseNotifications.value.data.filter((item: { est_lu?: boolean }) => !item.est_lu)
                 .length
             : 0;
 
-        const totalMessages = conversationsData.reduce(
-          (sum, conv) => sum + (conv.messages?.length || 0),
+        const nombreMessages = donneesConversations.reduce(
+          (somme, conv) => somme + (conv.messages?.length || 0),
           0
         );
-        const onlineUsers = usersData.filter((u) => u.statut === true).length;
+        const utilisateursEnLigne = donneesUtilisateurs.filter((u) => u.statut === true).length;
 
-        const recentPrivateConversations = conversationsData
+        const conversationsPriveesRecentes = donneesConversations
           .filter((conv) => conv.type === "privee")
           .sort(
             (a, b) =>
@@ -121,14 +121,14 @@ function Dashboard() {
           )
           .slice(0, 2);
 
-        setUsers(usersData);
-        setRecentConversations(recentPrivateConversations);
+        setUsers(donneesUtilisateurs);
+        setRecentesConversations(conversationsPriveesRecentes);
         setKpis({
-          users: usersData.length,
-          conversations: conversationsData.length,
-          messages: totalMessages,
-          onlineUsers,
-          notifications: notificationsCount,
+          users: donneesUtilisateurs.length,
+          conversations: donneesConversations.length,
+          messages: nombreMessages,
+          onlineUsers: utilisateursEnLigne,
+          notifications: nombreNotifications,
         });
       } catch (err) {
         console.error("dashboard data fetch failed", err);
@@ -138,28 +138,28 @@ function Dashboard() {
       }
     };
 
-    fetchDashboardData();
+    recupererDonneesTableauBord();
   }, [authToken, navigate]);
 
   useEffect(() => {
-    const handleNotificationsUpdated = (event: Event) => {
-      const customEvent = event as CustomEvent<{ unreadCount?: number }>;
-      const unreadCount = customEvent.detail?.unreadCount;
+    const gererNotificationsMisesAJour = (event: Event) => {
+      const evenementPersonnalise = event as CustomEvent<{ unreadCount?: number }>;
+      const nombreNonLus = evenementPersonnalise.detail?.unreadCount;
 
-      if (typeof unreadCount === "number") {
+      if (typeof nombreNonLus === "number") {
         setKpis((prev) => ({
           ...prev,
-          notifications: unreadCount,
+          notifications: nombreNonLus,
         }));
       }
     };
 
-    window.addEventListener("notifications:updated", handleNotificationsUpdated as EventListener);
+    window.addEventListener("notifications:updated", gererNotificationsMisesAJour as EventListener);
 
     return () => {
       window.removeEventListener(
         "notifications:updated",
-        handleNotificationsUpdated as EventListener
+        gererNotificationsMisesAJour as EventListener
       );
     };
   }, []);
@@ -172,42 +172,42 @@ function Dashboard() {
     return <h3 className="dashboard-loading">Chargement...</h3>;
   }
 
-  const adminsCount = users.filter((u) => u.role === "admin").length;
-  const membersCount = users.filter((u) => u.role !== "admin").length;
+  const nombreAdmins = users.filter((u) => u.role === "admin").length;
+  const nombreMembres = users.filter((u) => u.role !== "admin").length;
 
-  const getConversationName = (conv: Conversation) => {
+  const recupererNomConversation = (conv: Conversation) => {
     if (conv.nom) return conv.nom;
     if (!conv.users || conv.users.length === 0) return `Conversation #${conv.id}`;
 
-    const otherUsers = conv.users.filter((u) => u.id !== user?.id);
-    if (otherUsers.length > 0) {
-      return otherUsers[0].name;
+    const autresUtilisateurs = conv.users.filter((u) => u.id !== user?.id);
+    if (autresUtilisateurs.length > 0) {
+      return autresUtilisateurs[0].name;
     }
 
     return conv.users[0].name;
   };
 
-  const getConversationAvatar = (conv: Conversation) => {
-    const name = getConversationName(conv);
-    return name?.charAt(0).toUpperCase() || "U";
+  const recupererAvatarConversation = (conv: Conversation) => {
+    const nomConversation = recupererNomConversation(conv);
+    return nomConversation?.charAt(0).toUpperCase() || "U";
   };
 
-  const getLastMessage = (conv: Conversation) => {
-    const lastMsg = conv.messages?.[conv.messages.length - 1];
-    if (!lastMsg) return "Pas de messages";
-    if (!lastMsg.message && (lastMsg.fichier || lastMsg.fichier_url)) {
+  const getDernierMessage = (conv: Conversation) => {
+    const dernierMessage = conv.messages?.[conv.messages.length - 1];
+    if (!dernierMessage) return "Pas de messages";
+    if (!dernierMessage.message && (dernierMessage.fichier || dernierMessage.fichier_url)) {
       return "Fichier joint";
     }
-    return lastMsg.message.length > 50
-      ? `${lastMsg.message.substring(0, 50)}...`
-      : lastMsg.message;
+    return dernierMessage.message.length > 50
+      ? `${dernierMessage.message.substring(0, 50)}...`
+      : dernierMessage.message;
   };
 
-  const getLastMessageTime = (conv: Conversation) => {
-    const lastMsg = conv.messages?.[conv.messages.length - 1];
-    const dateValue = lastMsg?.created_at || conv.updated_at || conv.created_at;
-    if (!dateValue) return "";
-    return new Date(dateValue).toLocaleTimeString("fr-FR", {
+  const getHeureDernierMessage = (conv: Conversation) => {
+    const dernierMessage = conv.messages?.[conv.messages.length - 1];
+    const valeurDate = dernierMessage?.created_at || conv.updated_at || conv.created_at;
+    if (!valeurDate) return "";
+    return new Date(valeurDate).toLocaleTimeString("fr-FR", {
       hour: "2-digit",
       minute: "2-digit",
     });
@@ -235,15 +235,30 @@ function Dashboard() {
           ) : (
             <>
               <section className="admin-kpi-grid">
-                <CarteKPI label="Conversations" valeur={kpis.conversations} />
-                <CarteKPI label="Messages" valeur={kpis.messages} />
+                <div className="card kpi-card">
+                  <p className="kpi-label">Conversations</p>
+                  <p className="kpi-value">{kpis.conversations}</p>
+                </div>
+                <div className="card kpi-card">
+                  <p className="kpi-label">Messages</p>
+                  <p className="kpi-value">{kpis.messages}</p>
+                </div>
                 {user.role !== "admin" && (
-                  <CarteKPI label="Notifications" valeur={kpis.notifications} />
+                  <div className="card kpi-card">
+                    <p className="kpi-label">Notifications</p>
+                    <p className="kpi-value">{kpis.notifications}</p>
+                  </div>
                 )}
                 {user.role === "admin" && (
                   <>
-                    <CarteKPI label="Utilisateurs" valeur={kpis.users} />
-                    <CarteKPI label="Utilisateurs en ligne" valeur={kpis.onlineUsers} />
+                    <div className="card kpi-card">
+                      <p className="kpi-label">Utilisateurs</p>
+                      <p className="kpi-value">{kpis.users}</p>
+                    </div>
+                    <div className="card kpi-card">
+                      <p className="kpi-label">Utilisateurs en ligne</p>
+                      <p className="kpi-value">{kpis.onlineUsers}</p>
+                    </div>
                   </>
                 )}
               </section>
@@ -254,7 +269,7 @@ function Dashboard() {
               >
                 <div className="card">
                   <h3>Conversations recentes</h3>
-                  {recentConversations.length === 0 ? (
+                  {recentesConversations.length === 0 ? (
                     <p>Aucune conversation pour le moment.</p>
                   ) : (
                     <div
@@ -270,7 +285,7 @@ function Dashboard() {
                         boxSizing: "border-box",
                       }}
                     >
-                      {recentConversations.map((conv) => (
+                      {recentesConversations.map((conv) => (
                         <div
                           key={conv.id}
                           className="whatsapp-item dashboard-recent-item"
@@ -283,13 +298,13 @@ function Dashboard() {
                             boxSizing: "border-box",
                           }}
                         >
-                          <div className="whatsapp-avatar">{getConversationAvatar(conv)}</div>
+                          <div className="whatsapp-avatar">{recupererAvatarConversation(conv)}</div>
                           <div className="whatsapp-content">
                             <div className="whatsapp-header">
-                              <span className="whatsapp-name">{getConversationName(conv)}</span>
-                              <span className="whatsapp-time">{getLastMessageTime(conv)}</span>
+                              <span className="whatsapp-name">{recupererNomConversation(conv)}</span>
+                              <span className="whatsapp-time">{getHeureDernierMessage(conv)}</span>
                             </div>
-                            <div className="whatsapp-preview">{getLastMessage(conv)}</div>
+                            <div className="whatsapp-preview">{getDernierMessage(conv)}</div>
                           </div>
                         </div>
                       ))}
@@ -301,8 +316,8 @@ function Dashboard() {
                   <div className="card">
                     <h3>Repartition des roles</h3>
                     <div className="role-stats">
-                      <p>Administrateurs: {adminsCount}</p>
-                      <p>Utilisateurs: {membersCount}</p>
+                      <p>Administrateurs: {nombreAdmins}</p>
+                      <p>Utilisateurs: {nombreMembres}</p>
                     </div>
                   </div>
                 )}

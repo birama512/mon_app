@@ -1,6 +1,6 @@
-/* Notifications Page */
-/* Notifications uses .simple-list from Dashboard */
-/* Minimal additional styles needed */
+
+
+
 
 .notifications-container {
   display: flex;
@@ -20,7 +20,7 @@
   color: #1f3a68;
 }
 
-/* Uses .simple-list from Dashboard */
+
 .simple-list {
   list-style: none;
   margin: 0;
@@ -45,14 +45,14 @@
   font-size: 0.9rem;
 }
 
-/* Empty State */
+
 .empty-notifications {
   padding: 2rem;
   text-align: center;
   color: #5f748f;
 }
 
-/* Responsive */
+
 @media (max-width: 600px) {
   .simple-list {
     gap: 0.5rem;

@@ -9,10 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
-    /**
-     * Return lightweight contact list for authenticated users.
-     */
-    public function contacts()
+    public function recupererContacts()
     {
         $connectedUser = Auth::user();
 
@@ -20,13 +17,7 @@ class UserController extends Controller
             return response()->json(['message' => 'Non authentifie'], 401);
         }
 
-        return response()->json(
-            User::query()
-                ->select(['id', 'name', 'email', 'role', 'poste'])
-                ->where('id', '!=', $connectedUser->id)
-                ->orderBy('name')
-                ->get()
-        );
+        return response()->json(User::query()->select(['id', 'name', 'email', 'role', 'poste'])->where('id', '!=', $connectedUser->id)->orderBy('name')->get());
     }
 
     /**

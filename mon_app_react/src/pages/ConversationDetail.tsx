@@ -30,12 +30,12 @@ type Conversation = {
 function ConversationDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [conversation, setConversation] = useState<Conversation | null>(null);
+  const [conversationSelectionnee, setConversationSelectionnee] = useState<Conversation | null>(null);
   const [user, setUser] = useState<AppUser | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [text, setText] = useState("");
-  const [error, setError] = useState("");
-  const [showMembers, setShowMembers] = useState(false);
+  const [listeMessages, setListeMessages] = useState<Message[]>([]);
+  const [texteMessage, setTexteMessage] = useState("");
+  const [erreur, setErreur] = useState("");
+  const [afficherMembres, setAfficherMembres] = useState(false);
 
   const token = localStorage.getItem("token") || sessionStorage.getItem("token");
 
@@ -45,53 +45,48 @@ function ConversationDetail() {
 
   useEffect(() => {
     if (!id || !token) return;
-
-    // Récupérer l'utilisateur actuel
     axios
       .get("http://localhost:8000/api/user", authHeaders)
       .then((res) => setUser(res.data))
       .catch(() => navigate("/"));
-
-    // Récupérer la conversation
     axios
       .get(`http://localhost:8000/api/conversations/${id}`, authHeaders)
       .then((res) => {
-        setConversation(res.data);
-        setMessages(res.data.messages || []);
+        setConversationSelectionnee(res.data);
+        setListeMessages(res.data.messages || []);
       })
       .catch(console.error);
   }, [id, token, navigate]);
 
-  const sendMessage = async (e: React.FormEvent) => {
+  const envoyerMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim()) return;
+    if (!texteMessage.trim()) return;
 
     try {
       const res = await axios.post(
         "http://localhost:8000/api/messages",
         {
           conversation_id: id,
-          message: text.trim(),
+          message: texteMessage.trim(),
         },
         authHeaders
       );
-      setMessages((prev) => [...prev, res.data]);
-      setText("");
-      setError("");
+      setListeMessages((prev) => [...prev, res.data]);
+      setTexteMessage("");
+      setErreur("");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Erreur lors de l'envoi du message");
+      setErreur(err.response?.data?.message || "Erreur lors de l'envoi du message");
     }
   };
 
-  const getConversationTitle = () => {
-    if (!conversation || !user) return "Conversation";
+  const recupererTitreConversation = () => {
+    if (!conversationSelectionnee || !user) return "Conversation";
 
-    if (conversation.type === "groupe") {
-      return conversation.nom || "Groupe sans nom";
+    if (conversationSelectionnee.type === "groupe") {
+      return conversationSelectionnee.nom || "Groupe sans nom";
     } else {
-      // Pour les conversations privées, afficher le nom de l'autre utilisateur
-      const otherUser = conversation.users?.find((u) => u.id !== user.id);
-      return otherUser?.name || "Conversation privée";
+      const autreUtilisateur = conversationSelectionnee.users?.find((u) => u.id !== user.id);
+      return autreUtilisateur?.name || "Conversation privée";
     }
   };
 
@@ -107,7 +102,6 @@ function ConversationDetail() {
 
         <main className="app-main">
           <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: "1rem" }}>
-            {/* Header */}
             <div
               style={{
                 display: "flex",
@@ -120,22 +114,20 @@ function ConversationDetail() {
               }}
             >
               <div>
-                <h2 style={{ margin: 0, color: "#0f172a" }}>{getConversationTitle()}</h2>
-                {conversation?.type === "groupe" && (
+                <h2 style={{ margin: 0, color: "#0f172a" }}>{recupererTitreConversation()}</h2>
+                {conversationSelectionnee?.type === "groupe" && (
                   <p style={{ margin: "0.5rem 0 0", color: "#666", fontSize: "0.9rem" }}>
-                    {conversation.users?.length} membres
+                    {conversationSelectionnee.users?.length} membres
                   </p>
                 )}
               </div>
-
-              {/* Afficher le bouton pour voir les membres SEULEMENT pour les groupes */}
-              {conversation?.type === "groupe" && (
+              {conversationSelectionnee?.type === "groupe" && (
                 <button
-                  onClick={() => setShowMembers(!showMembers)}
+                  onClick={() => setAfficherMembres(!afficherMembres)}
                   style={{
                     padding: "0.5rem 1rem",
-                    backgroundColor: showMembers ? "#2d81ff" : "#f3f4f6",
-                    color: showMembers ? "white" : "#0f172a",
+                    backgroundColor: afficherMembres ? "#2d81ff" : "#f3f4f6",
+                    color: afficherMembres ? "white" : "#0f172a",
                     border: "none",
                     borderRadius: "6px",
                     cursor: "pointer",
@@ -143,13 +135,11 @@ function ConversationDetail() {
                     fontSize: "0.9rem",
                   }}
                 >
-                  {showMembers ? "Masquer" : "Membres"}
+                  {afficherMembres ? "Masquer" : "Membres"}
                 </button>
               )}
             </div>
-
-            {/* Afficher les membres SEULEMENT pour les groupes */}
-            {showMembers && conversation?.type === "groupe" && (
+            {afficherMembres && conversationSelectionnee?.type === "groupe" && (
               <div
                 style={{
                   backgroundColor: "white",
@@ -159,7 +149,7 @@ function ConversationDetail() {
                 }}
               >
                 <h3 style={{ margin: "0 0 1rem", fontSize: "1rem", color: "#0f172a" }}>
-                  Membres ({conversation.users?.length})
+                  Membres ({conversationSelectionnee.users?.length})
                 </h3>
                 <ul
                   style={{
@@ -171,7 +161,7 @@ function ConversationDetail() {
                     gap: "0.75rem",
                   }}
                 >
-                  {(conversation.users || []).map((u) => (
+                  {(conversationSelectionnee.users || []).map((u) => (
                     <li
                       key={u.id}
                       style={{
@@ -207,8 +197,6 @@ function ConversationDetail() {
                 </ul>
               </div>
             )}
-
-            {/* Messages */}
             <div
               style={{
                 flex: 1,
@@ -222,7 +210,7 @@ function ConversationDetail() {
                 boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
               }}
             >
-              {messages.length === 0 ? (
+              {listeMessages.length === 0 ? (
                 <div
                   style={{
                     textAlign: "center",
@@ -236,7 +224,7 @@ function ConversationDetail() {
                   Aucun message. Commencez une conversation!
                 </div>
               ) : (
-                messages.map((m) => (
+                listeMessages.map((m) => (
                   <div
                     key={m.id}
                     style={{
@@ -274,29 +262,16 @@ function ConversationDetail() {
                 ))
               )}
             </div>
-
-            {/* Message Form */}
-            {error && <p style={{ color: "red", margin: 0 }}>{error}</p>}
+            {erreur && <p style={{ color: "red", margin: 0 }}>{erreur}</p>}
             <form
-              onSubmit={sendMessage}
+              onSubmit={envoyerMessage}
               style={{
                 display: "grid",
                 gridTemplateColumns: "1fr auto",
                 gap: "0.75rem",
               }}
             >
-              <input
-                type="text"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Écrire un message..."
-                style={{
-                  padding: "0.75rem",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "8px",
-                  fontSize: "1rem",
-                }}
-              />
+              <input type="text" value={texteMessage} onChange={(e) => setTexteMessage(e.target.value)} placeholder="Écrire un message..." style={{ padding: "0.75rem", border: "1px solid #e2e8f0", borderRadius: "8px", fontSize: "1rem" }} />
               <button
                 type="submit"
                 style={{

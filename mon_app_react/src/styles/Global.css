@@ -24,7 +24,7 @@
   gap: 0.8rem;
 }
 
-/* Sidebar / Left Panel */
+
 .barre-laterale {
   position: sticky;
   top: 0;
@@ -174,7 +174,7 @@
   background: #1e40af;
 }
 
-/* Header / Navigation */
+
 .dashboard-header {
   position: sticky;
   top: 0;
@@ -246,7 +246,7 @@
   background: #e8f1ff;
 }
 
-/* Profile Dropdown */
+
 .profile-dropdown-wrapper {
   position: relative;
 }
@@ -310,7 +310,7 @@
   background: #f0f6ff;
 }
 
-/* Cards & General Components */
+
 .card {
   background: #fff;
   border-radius: 12px;
@@ -343,7 +343,7 @@
   color: #735900;
 }
 
-/* Forms */
+
 .invite-form {
   display: flex;
   flex-direction: column;
@@ -368,7 +368,7 @@
   margin-bottom: 1rem;
 }
 
-/* Buttons */
+
 .btn-primary,
 .btn-secondary {
   border: none;
@@ -390,7 +390,7 @@
   padding: 0.5rem 0.75rem;
 }
 
-/* WhatsApp-style Conversation List */
+
 .whatsapp-container {
   display: flex;
   flex-direction: column;
@@ -478,7 +478,7 @@
   text-overflow: ellipsis;
 }
 
-/* Dashboard Recent Conversations Variant */
+
 .dashboard-recent-list {
   height: auto;
 }
@@ -503,14 +503,14 @@
   font-size: 0.78rem;
 }
 
-/* Loading States */
+
 .dashboard-loading {
   text-align: center;
   margin-top: 4rem;
   color: #405d85;
 }
 
-/* Responsive */
+
 @media (max-width: 1024px) {
   .app-content {
     grid-template-columns: 1fr;

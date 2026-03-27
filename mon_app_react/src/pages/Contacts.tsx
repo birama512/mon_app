@@ -17,17 +17,17 @@ type AppUser = {
 function Contacts() {
   const navigate = useNavigate();
   const [user, setUser] = useState<AppUser | null>(null);
-  const [contacts, setContacts] = useState<AppUser[]>([]);
+  const [contactsUtilisateur, setContactsUtilisateur] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [serviceFilter, setServiceFilter] = useState("all");
+  const [statut, setStatut] = useState("");
+  const [termeRecherche, setTermeRecherche] = useState("");
+  const [filtreService, setFiltreService] = useState("all");
 
-  const startConversation = async (destinataireId: number) => {
+  const demarrerConversation = async (destinataireId: number) => {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
     if (!token) return navigate("/");
 
-    setStatus("Création de la conversation...");
+    setStatut("Création de la conversation...");
     try {
       const res = await axios.post(
         "http://localhost:8000/api/conversations",
@@ -41,18 +41,20 @@ function Contacts() {
           },
         }
       );
-      setStatus("Conversation ouverte !");
-      // Rediriger vers la page Conversations avec l'ID de la conversation en query param
+      setStatut("Conversation ouverte !");
       navigate(`/conversations?convId=${res.data.id}`);
-    } catch (error) {
-      setStatus(error.response?.data?.message || "Impossible d'ouvrir la conversation");
+    } catch (error: any) {
+      setStatut(error.response?.data?.message || "Impossible d'ouvrir la conversation");
       console.error(error);
     }
   };
 
   useEffect(() => {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-    if (!token) return navigate("/");
+    if (!token) {
+      navigate("/");
+      return;
+    }
 
     axios
       .get("http://localhost:8000/api/user", { headers: { Authorization: `Bearer ${token}` } })
@@ -63,7 +65,7 @@ function Contacts() {
       .get("http://localhost:8000/api/users", {
         headers: { Authorization: `Bearer ${token}` },
       })
-      .then((res) => setContacts(res.data))
+      .then((res) => setContactsUtilisateur(res.data))
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, [navigate]);
@@ -72,40 +74,40 @@ function Contacts() {
     return <h3 className="dashboard-loading">Chargement...</h3>;
   }
 
-  const availableServices = [
+  const servicesDisponibles = [
     ...new Set(
-      contacts
+      contactsUtilisateur
         .map((u) => (u.service || "").trim())
         .filter((service) => service.length > 0)
     ),
   ];
 
-  const filteredContacts = contacts
+  const contactsFiltres = contactsUtilisateur
     .filter((u) => u.id !== user.id)
     .filter((u) => {
-      const search = searchTerm.trim().toLowerCase();
-      if (!search) return true;
+      const recherche = termeRecherche.trim().toLowerCase();
+      if (!recherche) return true;
 
       return (
-        u.name.toLowerCase().includes(search) ||
-        u.email.toLowerCase().includes(search) ||
-        (u.poste || "").toLowerCase().includes(search) ||
-        (u.service || "").toLowerCase().includes(search)
+        u.name.toLowerCase().includes(recherche) ||
+        u.email.toLowerCase().includes(recherche) ||
+        (u.poste || "").toLowerCase().includes(recherche) ||
+        (u.service || "").toLowerCase().includes(recherche)
       );
     })
     .filter((u) => {
-      if (serviceFilter === "all") return true;
-      return (u.service || "").trim() === serviceFilter;
+      if (filtreService === "all") return true;
+      return (u.service || "").trim() === filtreService;
     });
 
   return (
     <div className="app-dashboard">
-      <NavHorizontale user={user} onSearch={setSearchTerm} />
+      <NavHorizontale user={user} onSearch={setTermeRecherche} />
       <div className="app-content">
         <NavVerticale user={user} activeKey="utilisateurs" />
 
         <main className="app-main">
-      {status && <div className="dashboard-message">{status}</div>}
+      {statut && <div className="dashboard-message">{statut}</div>}
       {loading ? (
         <p>Chargement...</p>
       ) : (
@@ -116,17 +118,17 @@ function Contacts() {
               className="user-search-input"
               type="search"
               placeholder="Rechercher par nom, email, poste ou service"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={termeRecherche}
+              onChange={(e) => setTermeRecherche(e.target.value)}
             />
 
             <select
               className="user-filter-select"
-              value={serviceFilter}
-              onChange={(e) => setServiceFilter(e.target.value)}
+              value={filtreService}
+              onChange={(e) => setFiltreService(e.target.value)}
             >
               <option value="all">Tous les services</option>
-              {availableServices.map((service) => (
+              {servicesDisponibles.map((service) => (
                 <option key={service} value={service}>
                   {service}
                 </option>
@@ -135,16 +137,16 @@ function Contacts() {
           </div>
 
           <div className="user-kpi-grid">
-          {filteredContacts.length === 0 ? (
+          {contactsFiltres.length === 0 ? (
             <p className="user-empty-state">Aucun utilisateur ne correspond a votre recherche.</p>
           ) : (
-            filteredContacts.map((u) => (
+            contactsFiltres.map((u) => (
               <div key={u.id} className="user-kpi-card">
                 <p className="user-kpi-name">{u.name}</p>
                 <p className="user-kpi-poste">{u.poste || "Poste non renseigne"}</p>
                 <p className="user-kpi-meta">{u.email}</p>
                 <p className="user-kpi-meta">Service: {u.service || "Non renseigne"}</p>
-                <button className="btn-secondary" onClick={() => startConversation(u.id)}>
+                <button className="btn-secondary" onClick={() => demarrerConversation(u.id)}>
                   Message
                 </button>
               </div>

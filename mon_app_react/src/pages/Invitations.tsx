@@ -16,30 +16,30 @@ type InvitationForm = {
 function Invitations() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
-  const [form, setForm] = useState<InvitationForm>({
+  const [formulaireInvitation, setFormulaireInvitation] = useState<InvitationForm>({
     nom: "",
     prenom: "",
     poste: "",
     service: "",
     email: "",
   });
-  const [status, setStatus] = useState("");
-  const [allowInvite, setAllowInvite] = useState(false);
-  const [needAuth, setNeedAuth] = useState(false);
+  const [statut, setStatut] = useState("");
+  const [autoriserInvitation, setAutoriserInvitation] = useState(false);
+  const [authRequise, setAuthRequise] = useState(false);
 
-  const handleInvite = async (e: React.FormEvent<HTMLFormElement>) => {
+  const gererInvitation = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus("");
+    setStatut("");
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
 
     try {
       await axios.post(
         "http://localhost:8000/api/invitations",
-        form,
+        formulaireInvitation,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setStatus("Invitation envoyée !");
-      setForm({
+      setStatut("Invitation envoyée !");
+      setFormulaireInvitation({
         nom: "",
         prenom: "",
         poste: "",
@@ -47,30 +47,30 @@ function Invitations() {
         email: "",
       });
     } catch (err: any) {
-      setStatus(err?.response?.data?.message || "Erreur lors de l'invitation");
+      setStatut(err?.response?.data?.message || "Erreur lors de l'invitation");
     }
   };
 
   useEffect(() => {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-    if (!token) return setNeedAuth(true);
+    if (!token) return setAuthRequise(true);
 
     axios
       .get("http://localhost:8000/api/user", { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => {
         setUser(res.data);
-        setAllowInvite(res.data.role === "admin");
+        setAutoriserInvitation(res.data.role === "admin");
       })
-      .catch(() => setNeedAuth(true));
+      .catch(() => setAuthRequise(true));
   }, []);
 
   useEffect(() => {
-    if (needAuth) {
+    if (authRequise) {
       navigate("/");
     }
-  }, [needAuth, navigate]);
+  }, [authRequise, navigate]);
 
-  if (needAuth) {
+  if (authRequise) {
     return null;
   }
 
@@ -86,44 +86,44 @@ function Invitations() {
         <main className="app-main">
           <h2>Invitations</h2>
 
-          {!allowInvite ? (
+          {!autoriserInvitation ? (
             <p>Vous n'avez pas l'autorisation d'inviter des utilisateurs.</p>
           ) : (
-            <form className="invite-form" onSubmit={handleInvite}>
+            <form className="invite-form" onSubmit={gererInvitation}>
               <div className="invitation-form-grid">
                 <input
                   type="text"
                   placeholder="Nom"
-                  value={form.nom}
-                  onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
+                  value={formulaireInvitation.nom}
+                  onChange={(e) => setFormulaireInvitation((prev) => ({ ...prev, nom: e.target.value }))}
                   required
                 />
                 <input
                   type="text"
                   placeholder="Prénom"
-                  value={form.prenom}
-                  onChange={(e) => setForm((prev) => ({ ...prev, prenom: e.target.value }))}
+                  value={formulaireInvitation.prenom}
+                  onChange={(e) => setFormulaireInvitation((prev) => ({ ...prev, prenom: e.target.value }))}
                   required
                 />
                 <input
                   type="text"
                   placeholder="Poste"
-                  value={form.poste}
-                  onChange={(e) => setForm((prev) => ({ ...prev, poste: e.target.value }))}
+                  value={formulaireInvitation.poste}
+                  onChange={(e) => setFormulaireInvitation((prev) => ({ ...prev, poste: e.target.value }))}
                   required
                 />
                 <input
                   type="text"
                   placeholder="Service"
-                  value={form.service}
-                  onChange={(e) => setForm((prev) => ({ ...prev, service: e.target.value }))}
+                  value={formulaireInvitation.service}
+                  onChange={(e) => setFormulaireInvitation((prev) => ({ ...prev, service: e.target.value }))}
                   required
                 />
                 <input
                   type="email"
                   placeholder="Email d'invitation"
-                  value={form.email}
-                  onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
+                  value={formulaireInvitation.email}
+                  onChange={(e) => setFormulaireInvitation((prev) => ({ ...prev, email: e.target.value }))}
                   required
                 />
               </div>
@@ -131,7 +131,7 @@ function Invitations() {
             </form>
           )}
 
-          {status && <p className="status">{status}</p>}
+          {statut && <p className="status">{statut}</p>}
         </main>
       </div>
     </div>

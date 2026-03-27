@@ -22,16 +22,12 @@ class AuthController extends Controller
             ->first();
 
         if (!$invitation) {
-            return response()->json([
-                'message' => "Inscription refusee : cet email n'a pas ete invite.",
-            ], 403);
+            return response()->json(['message' => "Inscription refusee : cet email n'a pas ete invite."], 403);
         }
 
         $existingUser = User::where('email', $request->email)->first();
         if ($existingUser) {
-            return response()->json([
-                'message' => 'Un compte existe deja pour cet email.',
-            ], 422);
+            return response()->json(['message' => 'Un compte existe deja pour cet email.'], 422);
         }
 
         $nomComplet = trim(($invitation->prenom ?? '') . ' ' . ($invitation->nom ?? ''));
@@ -55,11 +51,7 @@ class AuthController extends Controller
 
         $token = $user->createToken('api-token')->plainTextToken;
 
-        return response()->json([
-            'message' => 'Compte cree avec succes.',
-            'user' => $user,
-            'token' => $token,
-        ], 201);
+        return response()->json(['message' => 'Compte cree avec succes.', 'user' => $user, 'token' => $token], 201);
     }
 
     public function login(Request $request){
@@ -74,9 +66,6 @@ class AuthController extends Controller
             return response()->json(['message'=>'Email ou mot de passe incorrect'],401);
         }
         $token=$user->createToken('api-token')->plainTextToken;
-        return response()->json([
-            'user'=>$user,
-            'token'=>$token,
-        ]);
+        return response()->json(['user'=>$user, 'token'=>$token]);
     }
 }

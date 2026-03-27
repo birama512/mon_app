@@ -1,4 +1,4 @@
-/* Dashboard Page */
+
 .dashboard-page {
   max-width: 1100px;
   margin: 1.8rem auto;
@@ -9,7 +9,7 @@
   font-family: "Inter", "Segoe UI", Roboto, sans-serif;
 }
 
-/* KPI Grid */
+
 .admin-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -36,14 +36,14 @@
   color: #1f3a68;
 }
 
-/* Admin Dashboard Panels */
+
 .admin-dashboard-panels {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 1rem;
 }
 
-/* Simple List (for recent conversations, role stats, etc.) */
+
 .simple-list {
   list-style: none;
   margin: 0;
@@ -68,7 +68,7 @@
   font-size: 0.9rem;
 }
 
-/* Role Stats */
+
 .role-stats {
   display: grid;
   gap: 0.6rem;
@@ -84,7 +84,7 @@
   font-weight: 600;
 }
 
-/* Responsive */
+
 @media (max-width: 1100px) {
   .admin-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

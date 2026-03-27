@@ -32,11 +32,11 @@ function Notifications() {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const emitUnreadCount = (items: AppNotification[]) => {
-    const unreadCount = items.filter((item) => !item.est_lu).length;
+  const emettreNombreNonLus = (items: AppNotification[]) => {
+    const nombreNonLus = items.filter((item) => !item.est_lu).length;
     window.dispatchEvent(
       new CustomEvent("notifications:updated", {
-        detail: { unreadCount },
+        detail: { unreadCount: nombreNonLus },
       })
     );
   };
@@ -48,35 +48,35 @@ function Notifications() {
       return;
     }
 
-    const headers = { Authorization: `Bearer ${token}` };
+    const entetes = { Authorization: `Bearer ${token}` };
 
     Promise.all([
-      axios.get("http://localhost:8000/api/user", { headers }),
-      axios.get("http://localhost:8000/api/notifications", { headers }),
+      axios.get("http://localhost:8000/api/user", { headers: entetes }),
+      axios.get("http://localhost:8000/api/notifications", { headers: entetes }),
     ])
       .then(async ([userRes, notifRes]) => {
         setUser(userRes.data);
 
-        const fetchedNotifications: AppNotification[] = Array.isArray(notifRes.data)
+        const notificationsRecuperees: AppNotification[] = Array.isArray(notifRes.data)
           ? notifRes.data
           : [];
-        const hasUnread = fetchedNotifications.some((item) => !item.est_lu);
+        const aNonLu = notificationsRecuperees.some((item) => !item.est_lu);
 
-        if (hasUnread) {
-          await axios.post("http://localhost:8000/api/notifications/read-all", {}, { headers });
-          const allRead = fetchedNotifications.map((item) => ({ ...item, est_lu: true }));
-          setNotifications(allRead);
-          emitUnreadCount(allRead);
+        if (aNonLu) {
+          await axios.post("http://localhost:8000/api/notifications/read-all", {}, { headers: entetes });
+          const toutesLues = notificationsRecuperees.map((item) => ({ ...item, est_lu: true }));
+          setNotifications(toutesLues);
+          emettreNombreNonLus(toutesLues);
         } else {
-          setNotifications(fetchedNotifications);
-          emitUnreadCount(fetchedNotifications);
+          setNotifications(notificationsRecuperees);
+          emettreNombreNonLus(notificationsRecuperees);
         }
       })
       .catch(() => navigate("/"))
       .finally(() => setLoading(false));
   }, [navigate]);
 
-  const openNotification = async (notification: AppNotification) => {
+  const ouvrirNotification = async (notification: AppNotification) => {
 
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
     if (!token) {
@@ -84,14 +84,14 @@ function Notifications() {
       return;
     }
 
-    const headers = { Authorization: `Bearer ${token}` };
+    const entetes = { Authorization: `Bearer ${token}` };
 
     try {
       if (!notification.est_lu) {
         await axios.put(
           `http://localhost:8000/api/notifications/${notification.id}`,
           {},
-          { headers }
+          { headers: entetes }
         );
       }
 
@@ -99,7 +99,7 @@ function Notifications() {
         const next = prev.map((item) =>
           item.id === notification.id ? { ...item, est_lu: true } : item
         );
-        emitUnreadCount(next);
+        emettreNombreNonLus(next);
         return next;
       });
 
@@ -107,7 +107,7 @@ function Notifications() {
         await axios.post(
           `http://localhost:8000/api/conversations/${notification.conversation_id}/read`,
           {},
-          { headers }
+          { headers: entetes }
         );
 
         const targetPath =
@@ -135,33 +135,32 @@ function Notifications() {
     }
   };
 
-  const deleteNotification = async (notificationId: number) => {
+  const supprimerNotification = async (notificationId: number) => {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
     if (!token) {
       navigate("/");
       return;
     }
 
-    const headers = { Authorization: `Bearer ${token}` };
+    const entetes = { Authorization: `Bearer ${token}` };
 
     try {
       await axios.delete(`http://localhost:8000/api/notifications/${notificationId}`, {
-        headers,
+        headers: entetes,
       });
 
       setNotifications((prev) => {
         const next = prev.filter((notification) => notification.id !== notificationId);
-        emitUnreadCount(next);
+        emettreNombreNonLus(next);
         return next;
       });
     } catch {
-      // Keep UI stable even if deletion fails.
     }
   };
 
   if (!user) return <div className="page-wrapper"><p>Chargement...</p></div>;
 
-  const formatNotificationTime = (dateValue?: string) => {
+  const formaterHeureNotification = (dateValue?: string) => {
     if (!dateValue) return "";
     const date = new Date(dateValue);
     if (Number.isNaN(date.getTime())) return "";
@@ -205,9 +204,9 @@ function Notifications() {
                     key={notification.id}
                     message={notification.message}
                     estLu={notification.est_lu}
-                    dateTexte={formatNotificationTime(notification.created_at)}
-                    onClick={() => openNotification(notification)}
-                    onDelete={() => deleteNotification(notification.id)}
+                    dateTexte={formaterHeureNotification(notification.created_at)}
+                    onClick={() => ouvrirNotification(notification)}
+                    onDelete={() => supprimerNotification(notification.id)}
                   />
                 ))}
               </ul>

@@ -19,9 +19,9 @@ function CreerCompte() {
   const [chargement, setChargement] = useState(false);
 
   useEffect(() => {
-    const invitedEmail = searchParams.get("email");
-    if (invitedEmail) {
-      setEmail(invitedEmail);
+    const emailInvite = searchParams.get("email");
+    if (emailInvite) {
+      setEmail(emailInvite);
     }
   }, [searchParams]);
 

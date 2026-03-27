@@ -12,7 +12,7 @@ type AppUser = {
   role: string;
 };
 
-const getUserPhotoUrl = (photo?: string) => {
+const recupererUrlPhotoUtilisateur = (photo?: string) => {
   if (!photo) return "";
   if (photo.startsWith("http://") || photo.startsWith("https://")) return photo;
   return `http://localhost:8000/storage/${photo}`;
@@ -21,16 +21,16 @@ const getUserPhotoUrl = (photo?: string) => {
 function Profil() {
   const navigate = useNavigate();
   const [user, setUser] = useState<AppUser | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState("");
+  const [modeEdition, setModeEdition] = useState(false);
+  const [nom, setNom] = useState("");
   const [poste, setPoste] = useState("");
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState("");
-  const [removePhoto, setRemovePhoto] = useState(false);
-  const [status, setStatus] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [fichierPhoto, setFichierPhoto] = useState<File | null>(null);
+  const [apercuPhoto, setApercuPhoto] = useState("");
+  const [supprimerPhoto, setSupprimerPhoto] = useState(false);
+  const [statut, setStatut] = useState("");
+  const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
 
-  const initials = user?.name
+  const initiales = user?.name
     ? user.name
         .split(" ")
         .map((w) => w[0])
@@ -50,27 +50,27 @@ function Profil() {
       .get("http://localhost:8000/api/user", { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => {
         setUser(res.data);
-        setName(res.data.name);
+        setNom(res.data.name);
         setPoste(res.data.poste || "");
-        setPhotoPreview(getUserPhotoUrl(res.data.photo_profil));
+        setApercuPhoto(recupererUrlPhotoUtilisateur(res.data.photo_profil));
       })
       .catch(() => navigate("/"));
   }, [navigate]);
 
-  const save = async (e: React.FormEvent<HTMLFormElement>) => {
+  const enregistrer = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
     if (!user) return;
 
-    setStatus("");
-    setSaving(true);
+    setStatut("");
+    setEnregistrementEnCours(true);
     const formData = new FormData();
-    formData.append("name", name);
+    formData.append("name", nom);
     formData.append("poste", poste);
     formData.append("_method", "PUT");
-    formData.append("remove_photo", removePhoto ? "1" : "0");
-    if (photoFile) {
-      formData.append("photo_profil", photoFile);
+    formData.append("remove_photo", supprimerPhoto ? "1" : "0");
+    if (fichierPhoto) {
+      formData.append("photo_profil", fichierPhoto);
     }
 
     try {
@@ -82,47 +82,47 @@ function Profil() {
       });
 
       setUser(updateRes.data);
-      setPhotoPreview(getUserPhotoUrl(updateRes.data.photo_profil));
-      setPhotoFile(null);
-      setRemovePhoto(false);
-      setEditing(false);
-      setStatus("Profil mis a jour avec succes.");
+      setApercuPhoto(recupererUrlPhotoUtilisateur(updateRes.data.photo_profil));
+      setFichierPhoto(null);
+      setSupprimerPhoto(false);
+      setModeEdition(false);
+      setStatut("Profil mis a jour avec succes.");
     } catch (err) {
-      setStatus("Impossible de mettre a jour le profil.");
+      setStatut("Impossible de mettre a jour le profil.");
       console.error(err);
     } finally {
-      setSaving(false);
+      setEnregistrementEnCours(false);
     }
   };
 
-  const onPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const gererChangementPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
-    setPhotoFile(file);
-    setRemovePhoto(false);
+    setFichierPhoto(file);
+    setSupprimerPhoto(false);
 
     if (!file) {
-      setPhotoPreview(getUserPhotoUrl(user?.photo_profil));
+      setApercuPhoto(recupererUrlPhotoUtilisateur(user?.photo_profil));
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
-    setPhotoPreview(objectUrl);
+    const urlObjet = URL.createObjectURL(file);
+    setApercuPhoto(urlObjet);
   };
 
-  const handleRemovePhoto = () => {
-    setPhotoFile(null);
-    setPhotoPreview("");
-    setRemovePhoto(true);
+  const gererSuppressionPhoto = () => {
+    setFichierPhoto(null);
+    setApercuPhoto("");
+    setSupprimerPhoto(true);
   };
 
-  const cancelEditing = () => {
+  const annulerEdition = () => {
     if (!user) return;
-    setEditing(false);
-    setName(user.name || "");
+    setModeEdition(false);
+    setNom(user.name || "");
     setPoste(user.poste || "");
-    setPhotoFile(null);
-    setRemovePhoto(false);
-    setPhotoPreview(getUserPhotoUrl(user.photo_profil));
+    setFichierPhoto(null);
+    setSupprimerPhoto(false);
+    setApercuPhoto(recupererUrlPhotoUtilisateur(user.photo_profil));
   };
 
   if (!user) return <div className="page-wrapper"><p>Chargement...</p></div>;
@@ -134,14 +134,14 @@ function Profil() {
         <NavVerticale user={user} />
         <main className="app-main">
           <h2>Profil</h2>
-          {status && <div className="dashboard-message">{status}</div>}
+          {statut && <div className="dashboard-message">{statut}</div>}
           <div className="card profile-card">
             <div className="profile-header">
               <div className="profile-photo-block">
-                {photoPreview ? (
-                  <img className="profile-photo-preview" src={photoPreview} alt="Profil utilisateur" />
+                {apercuPhoto ? (
+                  <img className="profile-photo-preview" src={apercuPhoto} alt="Profil utilisateur" />
                 ) : (
-                  <div className="profile-photo-fallback">{initials}</div>
+                  <div className="profile-photo-fallback">{initiales}</div>
                 )}
               </div>
               <div className="profile-heading">
@@ -151,7 +151,7 @@ function Profil() {
               </div>
             </div>
 
-            {!editing ? (
+            {!modeEdition ? (
               <div className="profile-view-grid">
                 <div className="profile-view-row">
                   <span>Nom</span>
@@ -170,27 +170,27 @@ function Profil() {
                   <strong>{user.role}</strong>
                 </div>
                 <div className="profile-edit-action">
-                  <button className="btn-primary profile-edit-btn" onClick={() => setEditing(true)}>
+                  <button className="btn-primary profile-edit-btn" onClick={() => setModeEdition(true)}>
                     Modifier mes informations
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={save} className="profile-form">
+              <form onSubmit={enregistrer} className="profile-form">
                 <label>Nom</label>
-                <input value={name} onChange={(e) => setName(e.target.value)} />
+                <input value={nom} onChange={(e) => setNom(e.target.value)} />
                 <label>Poste</label>
                 <input value={poste} onChange={(e) => setPoste(e.target.value)} />
                 <label>Photo de profil</label>
-                <input type="file" accept="image/*" onChange={onPhotoChange} />
-                <button type="button" className="btn-secondary profile-remove-photo" onClick={handleRemovePhoto}>
+                <input type="file" accept="image/*" onChange={gererChangementPhoto} />
+                <button type="button" className="btn-secondary profile-remove-photo" onClick={gererSuppressionPhoto}>
                   Supprimer ma photo
                 </button>
                 <div className="profile-actions">
-                  <button className="btn-primary" type="submit" disabled={saving}>
-                    {saving ? "Enregistrement..." : "Enregistrer"}
+                  <button className="btn-primary" type="submit" disabled={enregistrementEnCours}>
+                    {enregistrementEnCours ? "Enregistrement..." : "Enregistrer"}
                   </button>
-                  <button type="button" onClick={cancelEditing}>Annuler</button>
+                  <button type="button" onClick={annulerEdition}>Annuler</button>
                 </div>
               </form>
             )}

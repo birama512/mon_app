@@ -1,4 +1,4 @@
-/* Conversations Page */
+
 .dashboard-chat-layout {
   display: grid;
   grid-template-columns: 320px 1fr;
@@ -44,7 +44,7 @@
   color: #4f6b91;
 }
 
-/* Chat Room */
+
 .chat-room {
   display: flex;
   flex-direction: column;
@@ -57,7 +57,7 @@
   min-height: 600px;
 }
 
-/* Messages Container */
+
 .messages-container {
   border: 1px solid #dbe4f0;
   border-radius: 10px;
@@ -70,7 +70,7 @@
   gap: 0.45rem;
 }
 
-/* Message Bubbles */
+
 .message-bubble {
   max-width: 70%;
   padding: 0.62rem 0.8rem;
@@ -98,7 +98,7 @@
   color: rgba(16, 43, 76, 0.65);
 }
 
-/* Message Form */
+
 .message-form {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -121,14 +121,14 @@
   font-weight: 600;
 }
 
-/* Empty Chat State */
+
 .empty-chat {
   color: #5f748f;
   text-align: center;
   margin-top: 20%;
 }
 
-/* Responsive */
+
 @media (max-width: 1000px) {
   .dashboard-chat-layout {
     grid-template-columns: 1fr;

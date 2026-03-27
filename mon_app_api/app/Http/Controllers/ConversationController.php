@@ -31,10 +31,7 @@ class ConversationController extends Controller
         return response()->json($conversations);
     }
 
-    /**
-     * Mark all received messages in a conversation as read by the current user.
-     */
-    public function markAsRead(string $id)
+    public function marquerCommeLu(string $id)
     {
         $userId = Auth::id();
 
@@ -150,10 +147,7 @@ class ConversationController extends Controller
         return response()->json(['message'=>'conversation supprimee']);
     }
 
-    /**
-     * Add a member to a group conversation
-     */
-    public function addMember(Request $request, string $id)
+    public function ajouterMembre(Request $request, string $id)
     {
         $request->validate([
             'user_id' => 'required|exists:users,id'
@@ -161,12 +155,10 @@ class ConversationController extends Controller
 
         $conversation = Conversation::findOrFail($id);
         
-        // Vérifier que c'est un groupe
         if ($conversation->type !== 'groupe') {
             return response()->json(['message' => 'Impossible d\'ajouter un membre à une conversation privée'], 422);
         }
 
-        // Vérifier que l'utilisateur n'est pas déjà membre
         if ($conversation->users()->where('user_id', $request->user_id)->exists()) {
             return response()->json(['message' => 'Cet utilisateur est déjà membre du groupe'], 422);
         }
@@ -175,10 +167,7 @@ class ConversationController extends Controller
         return response()->json(['message' => 'Membre ajouté', 'conversation' => $conversation->load(['users', 'messages.lecteurs'])]);
     }
 
-    /**
-     * Remove a member from a group conversation
-     */
-    public function removeMember(Request $request, string $id)
+    public function retirerMembre(Request $request, string $id)
     {
         $request->validate([
             'user_id' => 'required|exists:users,id'
@@ -186,7 +175,6 @@ class ConversationController extends Controller
 
         $conversation = Conversation::findOrFail($id);
         
-        // Vérifier que c'est un groupe
         if ($conversation->type !== 'groupe') {
             return response()->json(['message' => 'Impossible de retirer un membre d\'une conversation privée'], 422);
         }
@@ -195,37 +183,27 @@ class ConversationController extends Controller
         return response()->json(['message' => 'Membre retiré', 'conversation' => $conversation->load(['users', 'messages.lecteurs'])]);
     }
 
-    /**
-     * Leave a group conversation
-     */
-    public function leaveGroup(string $id)
+    public function quitterGroupe(string $id)
     {
         $conversation = Conversation::findOrFail($id);
         
-        // Vérifier que c'est un groupe
         if ($conversation->type !== 'groupe') {
             return response()->json(['message' => 'Impossible de quitter une conversation privée'], 422);
         }
 
-        // Retirer l'utilisateur courant du groupe
         $conversation->users()->detach(Auth::id());
         
         return response()->json(['message' => 'Vous avez quitté le groupe']);
     }
 
-    /**
-     * Delete a group conversation
-     */
-    public function deleteGroup(string $id)
+    public function supprimerGroupe(string $id)
     {
         $conversation = Conversation::findOrFail($id);
         
-        // Vérifier que c'est un groupe
         if ($conversation->type !== 'groupe') {
             return response()->json(['message' => 'Impossible de supprimer une conversation privée'], 422);
         }
 
-        // Vérifier que l'utilisateur est le créateur
         if ($conversation->cree_par !== Auth::id()) {
             return response()->json(['message' => 'Seul le créateur du groupe peut le supprimer'], 403);
         }
