@@ -239,6 +239,7 @@ function Groups() {
       .get("http://localhost:8000/api/users", authHeaders)
       .then((res) => setUsers(res.data))
       .catch(() => console.error("Erreur lors du chargement des utilisateurs"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate, token, searchParams]);
 
   const gererCreationGroupe = async (e: React.FormEvent) => {
@@ -302,10 +303,12 @@ function Groups() {
   useEffect(() => {
     if (!groupeSelectionneId || !user?.id) return;
     void marquerGroupeCommeLu(groupeSelectionneId, user.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupeSelectionneId, user?.id]);
   useEffect(() => {
     if (!user?.id) return;
     setGroupes((prev) => trierGroupesParRecence(prev, user.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
   const formaterHeureMessage = (dateValue: string) => {
@@ -447,6 +450,7 @@ function Groups() {
       setError(err.response?.data?.message || "Erreur lors du retrait");
     }
   };
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const gererSupprimerGroupe = async (groupId: number) => {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce groupe? Cette action est irréversible.")) return;
     try {

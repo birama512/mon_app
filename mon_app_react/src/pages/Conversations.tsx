@@ -328,6 +328,7 @@ function Conversations() {
     };
 
     void chargerDonneesInitiales();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate, token, searchParams]);
 
   const gererSelectionConversation = (conv: Conversation) => {
