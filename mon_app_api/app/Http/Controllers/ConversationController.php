@@ -20,13 +20,17 @@ class ConversationController extends Controller
         if(!$user){
             return response()->json(['message','non authentifie']);
         }
-        $query = $user->conversations()->with(['users', 'messages.lecteurs']);
-        
-        // Filter by type if provided
+        $withMessages = $request->boolean('with_messages');
+
+        $query = $user->conversations()->with(['users'])
+            ->withCount('messages');
+
+        if ($withMessages) {
+            $query->with(['messages.lecteurs']);
+        }
         if ($request->has('type')) {
             $query->where('type', $request->input('type'));
         }
-        
         $conversations = $query->get();
         return response()->json($conversations);
     }

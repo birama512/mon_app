@@ -17,8 +17,8 @@ type NavVerticaleProps = {
 
 function NavVerticale({ user, activeKey }: NavVerticaleProps) {
   const navigate = useNavigate();
-  const [unreadCount, setUnreadCount] = useState(0);
-  const badgeValue = unreadCount > 99 ? "99+" : String(unreadCount);
+  const [nombreNonLues, setNombreNonLues] = useState(0);
+  const valeurBadge = nombreNonLues > 99 ? "99+" : String(nombreNonLues);
 
   const items: Array<{ key: MenuKey; label: string; route: string; adminOnly?: boolean }> = [
     { key: "dashboard", label: "Dashboard", route: "/dashboard" },
@@ -32,26 +32,25 @@ function NavVerticale({ user, activeKey }: NavVerticaleProps) {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
     if (!token) return;
 
-    const fetchUnreadNotifications = () => {
+    const recupererNombreNonLues = () => {
       axios
-        .get("http://localhost:8000/api/notifications", {
+        .get("http://localhost:8000/api/notifications/compter-non-lues", {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((res) => {
-          const notifications = Array.isArray(res.data) ? res.data : [];
-          const unread = notifications.filter((n: { est_lu?: boolean }) => !n.est_lu).length;
-          setUnreadCount(unread);
+          const nombre = Number(res.data?.nombre_non_lues ?? 0);
+          setNombreNonLues(Number.isNaN(nombre) ? 0 : nombre);
         })
-        .catch(() => setUnreadCount(0));
+        .catch(() => setNombreNonLues(0));
     };
 
-    fetchUnreadNotifications();
-    const intervalId = window.setInterval(fetchUnreadNotifications, 10000);
+    recupererNombreNonLues();
+    const intervalId = window.setInterval(recupererNombreNonLues, 30000);
 
     const handleNotificationsUpdated = (event: Event) => {
-      const customEvent = event as CustomEvent<{ unreadCount?: number }>;
-      if (typeof customEvent.detail?.unreadCount === "number") {
-        setUnreadCount(customEvent.detail.unreadCount);
+      const customEvent = event as CustomEvent<{ nombreNonLues?: number }>;
+      if (typeof customEvent.detail?.nombreNonLues === "number") {
+        setNombreNonLues(customEvent.detail.nombreNonLues);
       }
     };
 
@@ -72,12 +71,12 @@ function NavVerticale({ user, activeKey }: NavVerticaleProps) {
         <button
           type="button"
           className="btn-notification"
-          aria-label={`Notifications non lues: ${unreadCount}`}
+          aria-label={`Notifications non lues: ${nombreNonLues}`}
           title="Notifications"
           onClick={() => navigate("/notifications")}
         >
           <span className="icone-notification" aria-hidden="true">🔔</span>
-          <span className="compteur-notification">{badgeValue}</span>
+          <span className="compteur-notification">{valeurBadge}</span>
         </button>
         <strong>{user.name}</strong>
         <span className="workspace-user-role">{user.poste || "Poste non renseigne"}</span>

@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('invitations', function (Blueprint $table) {
             $table->id();
+            $table->string('nom')->nullable();
+            $table->string('prenom')->nullable();
+            $table->string('poste')->nullable();
+            $table->string('service')->nullable();
             $table->string('email')->unique();
             $table->foreignId('invite_par')->constrained('users')->cascadeOnDelete();
-            $table->string('cle')->unique();
             $table->timestamp('accepte_a')->nullable();
             $table->timestamps();
         });

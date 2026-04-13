@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('conversation_id')->nullable()->constrained('conversations')->nullOnDelete();
+            $table->foreignId('message_id')->nullable()->constrained('messages')->nullOnDelete();
             $table->text('message');
             $table->boolean('est_lu')->default(false);
             $table->timestamps();

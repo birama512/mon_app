@@ -40,7 +40,7 @@ function Invitations() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log("✅ Réponse API:", response.data);
-      setStatut(response.data.message || "Invitation envoyée !");
+      setStatut("Invitation enregistree avec succes.");
       setFormulaireInvitation({
         nom: "",
         prenom: "",
@@ -126,13 +126,13 @@ function Invitations() {
                 />
                 <input
                   type="email"
-                  placeholder="Email d'invitation"
+                  placeholder="Email invite (utilise pour creer le compte)"
                   value={formulaireInvitation.email}
                   onChange={(e) => setFormulaireInvitation((prev) => ({ ...prev, email: e.target.value }))}
                   required
                 />
               </div>
-              <button type="submit">Envoyer invitation</button>
+              <button type="submit">Enregistrer l'invitation</button>
             </form>
           )}
 

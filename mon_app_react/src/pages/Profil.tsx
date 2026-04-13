@@ -12,10 +12,17 @@ type AppUser = {
   role: string;
 };
 
+const API_ORIGIN = `${window.location.protocol}//${window.location.hostname}:8000`;
+
 const recupererUrlPhotoUtilisateur = (photo?: string) => {
   if (!photo) return "";
-  if (photo.startsWith("http://") || photo.startsWith("https://")) return photo;
-  return `http://localhost:8000/storage/${photo}`;
+  const valeur = String(photo).trim();
+  if (!valeur) return "";
+
+  if (valeur.startsWith("http://") || valeur.startsWith("https://")) return valeur;
+  if (valeur.startsWith("/storage/")) return `${API_ORIGIN}${valeur}`;
+  if (valeur.startsWith("storage/")) return `${API_ORIGIN}/${valeur}`;
+  return `${API_ORIGIN}/storage/${valeur}`;
 };
 
 function Profil() {

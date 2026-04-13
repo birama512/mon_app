@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import NavHorizontale from "../composants/NavHorizontale";
 import NavVerticale from "../composants/NavVerticale.tsx";
-import '../styles/Conversations.css';
 type AppUser = {
   id: number;
   name: string;
@@ -36,6 +35,8 @@ type Conversation = {
   created_at: string;
   updated_at: string;
 };
+
+const STATUT_PROMESSE_REUSSIE = "fulfilled";
 
 function Conversations() {
   const navigate = useNavigate();
@@ -221,7 +222,7 @@ function Conversations() {
     try {
       const luA = new Date().toISOString();
       await axios.post(
-        `http://localhost:8000/api/conversations/${conversationId}/read`,
+        `http://localhost:8000/api/conversations/${conversationId}/lire`,
         {},
         authHeaders
       );
@@ -266,17 +267,17 @@ function Conversations() {
 
       try {
         const [reponseConversations, reponseUtilisateurs] = await Promise.allSettled([
-          axios.get("http://localhost:8000/api/conversations", authHeaders),
+          axios.get("http://localhost:8000/api/conversations?with_messages=1", authHeaders),
           axios.get("http://localhost:8000/api/users/contacts", authHeaders),
         ]);
 
-        if (reponseUtilisateurs.status === "fulfilled" && Array.isArray(reponseUtilisateurs.value.data)) {
+        if (reponseUtilisateurs.status === STATUT_PROMESSE_REUSSIE && Array.isArray(reponseUtilisateurs.value.data)) {
           setUtilisateursDisponibles(
             reponseUtilisateurs.value.data.filter((candidate: AppUser) => candidate.id !== utilisateurActuel.id)
           );
         }
 
-        if (reponseConversations.status !== "fulfilled") {
+        if (reponseConversations.status !== STATUT_PROMESSE_REUSSIE) {
           throw reponseConversations.reason;
         }
 
@@ -284,7 +285,7 @@ function Conversations() {
           ? reponseConversations.value.data
           : [];
 
-        if (reponseUtilisateurs.status !== "fulfilled") {
+        if (reponseUtilisateurs.status !== STATUT_PROMESSE_REUSSIE) {
           const utilisateursUniques = new Map<number, AppUser>();
           donneesConversations.forEach((conv) => {
             (conv.users || []).forEach((participant) => {
@@ -733,6 +734,12 @@ function Conversations() {
     }
   };
 
+  const conversationsFiltrees = useMemo(() => recupererConversationsFiltrees(), [
+    conversations,
+    rechercheGlobale,
+    user?.id,
+  ]);
+
   if (!user) {
     return <h3 style={{ padding: "2rem" }}>Chargement...</h3>;
   }
@@ -883,12 +890,12 @@ function Conversations() {
                   overflowY: "auto",
                 }}
               >
-                {recupererConversationsFiltrees().length === 0 ? (
+                {conversationsFiltrees.length === 0 ? (
                   <div style={{ padding: "2rem", textAlign: "center", color: "#666" }}>
                     {rechercheGlobale.trim() ? "Aucune conversation trouvée" : "Aucune conversation"}
                   </div>
                 ) : (
-                  recupererConversationsFiltrees().map((conv) => {
+                  conversationsFiltrees.map((conv) => {
                     const unreadCount = recupererNombreNonLus(conv, user?.id);
                     const isUnread = unreadCount > 0;
 

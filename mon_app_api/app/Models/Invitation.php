@@ -13,7 +13,6 @@ class Invitation extends Model
         'service',
         'email',
         'invite_par',
-        'cle',
         'accepte_a'
     ];
     protected $casts = [

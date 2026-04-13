@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : ven. 27 mars 2026 à 00:31
+-- Généré le : dim. 29 mars 2026 à 20:53
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.0.30
 
@@ -130,7 +130,6 @@ CREATE TABLE `invitations` (
   `service` varchar(255) DEFAULT NULL,
   `email` varchar(255) NOT NULL,
   `invite_par` bigint(20) UNSIGNED NOT NULL,
-  `cle` varchar(255) NOT NULL,
   `accepte_a` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
@@ -140,8 +139,8 @@ CREATE TABLE `invitations` (
 -- Déchargement des données de la table `invitations`
 --
 
-INSERT INTO `invitations` (`id`, `nom`, `prenom`, `poste`, `service`, `email`, `invite_par`, `cle`, `accepte_a`, `created_at`, `updated_at`) VALUES
-(8, 'sall', 'ousmane', 'Gardien', 'Securite', 'ousmane.sall1@univ-thies.sn', 2, 'kU9thfPe7L82RjtAfeSwb6IBOgxy7UcithnHvBXu', NULL, '2026-03-26 22:13:13', '2026-03-26 22:13:13');
+INSERT INTO `invitations` (`id`, `nom`, `prenom`, `poste`, `service`, `email`, `invite_par`, `accepte_a`, `created_at`, `updated_at`) VALUES
+(10, 'sall', 'ousmane', 'gardien', 'securite', 'ousmane.sall1@univ-thies.sn', 2, '2026-03-27 23:01:48', '2026-03-27 23:01:18', '2026-03-27 23:01:48');
 
 -- --------------------------------------------------------
 
@@ -202,7 +201,6 @@ INSERT INTO `messages` (`id`, `conversation_id`, `expediteur_id`, `message`, `fi
 (1, 4, 2, 'slt cv', NULL, '2026-03-26 00:21:39', '2026-03-26 00:21:39'),
 (2, 5, 2, 'boy', NULL, '2026-03-26 00:21:56', '2026-03-26 00:21:56'),
 (3, 5, 2, '😀b', NULL, '2026-03-26 00:25:51', '2026-03-26 00:25:51'),
-(4, 5, 2, NULL, 'messages/swukYKzt0JNLVHNUThbh2YPf3v8KdaPkIPF10KSD.jpg', '2026-03-26 00:26:16', '2026-03-26 00:26:16'),
 (5, 5, 2, 'kk', NULL, '2026-03-26 00:27:35', '2026-03-26 00:27:35'),
 (10, 4, 1, 'oui comment tu va', NULL, '2026-03-26 01:40:35', '2026-03-26 01:40:35'),
 (12, 4, 1, 'boy reponds', NULL, '2026-03-26 15:12:00', '2026-03-26 15:12:00'),
@@ -212,7 +210,9 @@ INSERT INTO `messages` (`id`, `conversation_id`, `expediteur_id`, `message`, `fi
 (16, 4, 1, 'ok', NULL, '2026-03-26 16:04:43', '2026-03-26 16:04:43'),
 (17, 7, 2, 'salam wa groupe bi', NULL, '2026-03-26 16:13:39', '2026-03-26 16:13:39'),
 (18, 7, 1, 'slt boy', NULL, '2026-03-26 16:18:44', '2026-03-26 16:18:44'),
-(19, 9, 1, 'fils', NULL, '2026-03-26 16:45:12', '2026-03-26 16:45:12');
+(19, 9, 1, 'fils', NULL, '2026-03-26 16:45:12', '2026-03-26 16:45:12'),
+(20, 7, 2, 'bonsoir', NULL, '2026-03-27 22:55:13', '2026-03-27 22:55:13'),
+(21, 4, 2, 'demain inchallah😂', NULL, '2026-03-27 22:55:59', '2026-03-27 22:55:59');
 
 -- --------------------------------------------------------
 
@@ -234,15 +234,17 @@ CREATE TABLE `message_user` (
 --
 
 INSERT INTO `message_user` (`id`, `message_id`, `user_id`, `lu_a`, `created_at`, `updated_at`) VALUES
-(1, 10, 2, '2026-03-26 16:05:37', '2026-03-26 15:10:57', '2026-03-26 16:05:37'),
-(2, 1, 1, '2026-03-26 16:36:20', '2026-03-26 15:11:42', '2026-03-26 16:36:20'),
-(3, 12, 2, '2026-03-26 16:05:37', '2026-03-26 15:12:39', '2026-03-26 16:05:37'),
-(4, 13, 2, '2026-03-26 16:05:37', '2026-03-26 15:51:51', '2026-03-26 16:05:37'),
-(5, 14, 1, '2026-03-26 16:36:20', '2026-03-26 15:52:58', '2026-03-26 16:36:20'),
-(6, 15, 2, '2026-03-26 16:05:37', '2026-03-26 16:05:37', '2026-03-26 16:05:37'),
-(7, 16, 2, '2026-03-26 16:05:37', '2026-03-26 16:05:37', '2026-03-26 16:05:37'),
-(8, 17, 1, '2026-03-26 16:14:13', '2026-03-26 16:14:13', '2026-03-26 16:14:13'),
-(9, 18, 2, '2026-03-26 18:51:11', '2026-03-26 16:23:43', '2026-03-26 18:51:11');
+(1, 10, 2, '2026-03-27 22:55:46', '2026-03-26 15:10:57', '2026-03-27 22:55:46'),
+(2, 1, 1, '2026-03-27 23:03:51', '2026-03-26 15:11:42', '2026-03-27 23:03:51'),
+(3, 12, 2, '2026-03-27 22:55:46', '2026-03-26 15:12:39', '2026-03-27 22:55:46'),
+(4, 13, 2, '2026-03-27 22:55:46', '2026-03-26 15:51:51', '2026-03-27 22:55:46'),
+(5, 14, 1, '2026-03-27 23:03:51', '2026-03-26 15:52:58', '2026-03-27 23:03:51'),
+(6, 15, 2, '2026-03-27 22:55:46', '2026-03-26 16:05:37', '2026-03-27 22:55:46'),
+(7, 16, 2, '2026-03-27 22:55:46', '2026-03-26 16:05:37', '2026-03-27 22:55:46'),
+(8, 17, 1, '2026-03-27 23:03:19', '2026-03-26 16:14:13', '2026-03-27 23:03:19'),
+(9, 18, 2, '2026-03-27 22:55:09', '2026-03-26 16:23:43', '2026-03-27 22:55:09'),
+(10, 20, 1, '2026-03-27 23:03:19', '2026-03-27 23:03:19', '2026-03-27 23:03:19'),
+(11, 21, 1, '2026-03-27 23:03:51', '2026-03-27 23:03:51', '2026-03-27 23:03:51');
 
 -- --------------------------------------------------------
 
@@ -306,7 +308,10 @@ INSERT INTO `notifications` (`id`, `user_id`, `conversation_id`, `message_id`, `
 (6, 3, 7, NULL, 'Alioune Ndiaye a envoyé un message dans PFC GL', 0, '2026-03-26 16:13:39', '2026-03-26 16:13:39'),
 (7, 3, 7, 18, 'Birama lamine Sow a envoyé un message dans PFC GL', 0, '2026-03-26 16:18:44', '2026-03-26 16:18:44'),
 (8, 2, 7, 18, 'Birama lamine Sow a envoyé un message dans PFC GL', 1, '2026-03-26 16:18:44', '2026-03-26 16:23:42'),
-(9, 7, 9, 19, 'Birama lamine Sow vous a envoyé un message', 0, '2026-03-26 16:45:12', '2026-03-26 16:45:12');
+(9, 7, 9, 19, 'Birama lamine Sow vous a envoyé un message', 0, '2026-03-26 16:45:12', '2026-03-26 16:45:12'),
+(10, 1, 7, 20, 'Alioune Ndiaye a envoyé un message dans PFC GL', 1, '2026-03-27 22:55:13', '2026-03-27 23:03:19'),
+(11, 3, 7, 20, 'Alioune Ndiaye a envoyé un message dans PFC GL', 0, '2026-03-27 22:55:13', '2026-03-27 22:55:13'),
+(12, 1, 4, 21, 'Alioune Ndiaye vous a envoyé un message', 1, '2026-03-27 22:55:59', '2026-03-27 23:03:43');
 
 -- --------------------------------------------------------
 
@@ -392,7 +397,13 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (47, 'App\\Models\\User', 2, 'api-token', 'c188012c2220ba80c48df67b9506e2c4093469e6f19d372697a15cc4499f6ce8', '[\"*\"]', '2026-03-26 19:13:18', NULL, '2026-03-26 16:47:51', '2026-03-26 19:13:18'),
 (48, 'App\\Models\\User', 1, 'api-token', '3d8d7287993727445af960f4fd1aea84671ff747a52c348779de03c0523f746d', '[\"*\"]', '2026-03-26 19:55:35', NULL, '2026-03-26 19:13:27', '2026-03-26 19:55:35'),
 (49, 'App\\Models\\User', 2, 'api-token', '5043f2f6a95bfc6099cd0f2c5058d6d1e920cf6322838e476ce0c9a3e75063aa', '[\"*\"]', '2026-03-26 21:27:58', NULL, '2026-03-26 20:01:42', '2026-03-26 21:27:58'),
-(50, 'App\\Models\\User', 2, 'api-token', 'e77f9cd9d199ab2b021ed59edeed8c6e9ea319cd7f4fba3eb924c916e1f5198c', '[\"*\"]', '2026-03-26 23:28:16', NULL, '2026-03-26 21:55:24', '2026-03-26 23:28:16');
+(50, 'App\\Models\\User', 2, 'api-token', 'e77f9cd9d199ab2b021ed59edeed8c6e9ea319cd7f4fba3eb924c916e1f5198c', '[\"*\"]', '2026-03-26 23:28:16', NULL, '2026-03-26 21:55:24', '2026-03-26 23:28:16'),
+(51, 'App\\Models\\User', 2, 'api-token', '2ca890e6e05a1a006ef0d6490210675c42eb0c838ae1997fed5e7e16b1397f6f', '[\"*\"]', '2026-03-27 22:53:58', NULL, '2026-03-27 20:02:43', '2026-03-27 22:53:58'),
+(52, 'App\\Models\\User', 2, 'api-token', '79f83a7df2d9a548ae7a245bf4faf507ee9b34e000fc90780a55d7eaad3d756d', '[\"*\"]', '2026-03-27 23:01:23', NULL, '2026-03-27 22:54:47', '2026-03-27 23:01:23'),
+(53, 'App\\Models\\User', 8, 'api-token', '38f997cee135cd3a4e1813e22e3c47667beda35555b82e22cd4ea4bb0667d4fc', '[\"*\"]', NULL, NULL, '2026-03-27 23:01:48', '2026-03-27 23:01:48'),
+(54, 'App\\Models\\User', 8, 'api-token', 'cc718a7c5488043413128f1525e0db7d02b3f9576075b589ca3adf3611b5fccc', '[\"*\"]', '2026-03-27 23:02:39', NULL, '2026-03-27 23:02:04', '2026-03-27 23:02:39'),
+(55, 'App\\Models\\User', 1, 'api-token', '8f8f466753cd47f66ba0b332eee73d8b8cbe943d2955366d56c5226799efa56b', '[\"*\"]', '2026-03-27 23:04:03', NULL, '2026-03-27 23:02:48', '2026-03-27 23:04:03'),
+(56, 'App\\Models\\User', 2, 'api-token', '19a42fe7d2a8d3cbb7ae646255034ffbbea1cb7b6b03c3af3100bb44f2c425c3', '[\"*\"]', '2026-03-27 23:05:10', NULL, '2026-03-27 23:04:23', '2026-03-27 23:05:10');
 
 -- --------------------------------------------------------
 
@@ -458,7 +469,8 @@ INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `po
 (4, 'Fallou Thioune', 'fallouthioune@gmail.com', NULL, '$2y$12$o71oeSCUJ/9PNzEfHMAUcOwSemt6.v.kE8YrpQ.H3hl.OCBNkmuRy', 'Membre', NULL, 0, 'Commercial', 'user', NULL, NULL, '2026-03-20 06:44:38', '2026-03-20 07:53:23'),
 (5, 'Ngone Fall Sow', 'ngonefallsow@gmail.com', NULL, '$2y$12$Y5woRM0XdyOe9smb4S6EYuHVFb1rwMBa5J5gnbWpN91lx0jWc0P52', 'Membre', NULL, 0, 'Marketing', 'user', NULL, NULL, '2026-03-20 06:44:38', '2026-03-20 07:53:23'),
 (6, 'Ndeye Khady Syll', 'ndeyekhadysyll@gmail.com', NULL, '$2y$12$w3B58yM5kMrR8p4zRIqIoOvU4Mqo6z3.3LCMeY0NPKFR8hapyJCSm', 'Membre', NULL, 0, 'Marketing', 'user', NULL, NULL, '2026-03-20 07:53:23', '2026-03-20 07:53:23'),
-(7, 'Mohamed Ndiaye', 'mohamedndiaye@gmail.com', NULL, '$2y$12$9hx3teMt1.BZCcppdUTIQu1I21nctNdBA0STPpd0sba4bTP1kvI5G', 'Membre', NULL, 0, 'Marketing', 'user', NULL, NULL, '2026-03-20 07:53:23', '2026-03-20 07:53:23');
+(7, 'Mohamed Ndiaye', 'mohamedndiaye@gmail.com', NULL, '$2y$12$9hx3teMt1.BZCcppdUTIQu1I21nctNdBA0STPpd0sba4bTP1kvI5G', 'Membre', NULL, 0, 'Marketing', 'user', NULL, NULL, '2026-03-20 07:53:23', '2026-03-20 07:53:23'),
+(8, 'ousmane sall', 'ousmane.sall1@univ-thies.sn', NULL, '$2y$12$VQDKeXLgKgLUyXKwJEAnGOh7VfAv7m5yMHe7nO4MVrrcq4lIqLGqC', 'gardien', NULL, 0, 'securite', 'user', NULL, NULL, '2026-03-27 23:01:48', '2026-03-27 23:01:48');
 
 --
 -- Index pour les tables déchargées
@@ -506,7 +518,6 @@ ALTER TABLE `failed_jobs`
 ALTER TABLE `invitations`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `invitations_email_unique` (`email`),
-  ADD UNIQUE KEY `invitations_cle_unique` (`cle`),
   ADD KEY `invitations_invite_par_foreign` (`invite_par`);
 
 --
@@ -617,7 +628,7 @@ ALTER TABLE `failed_jobs`
 -- AUTO_INCREMENT pour la table `invitations`
 --
 ALTER TABLE `invitations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT pour la table `jobs`
@@ -629,13 +640,13 @@ ALTER TABLE `jobs`
 -- AUTO_INCREMENT pour la table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT pour la table `message_user`
 --
 ALTER TABLE `message_user`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT pour la table `migrations`
@@ -647,13 +658,13 @@ ALTER TABLE `migrations`
 -- AUTO_INCREMENT pour la table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT pour la table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
 
 --
 -- AUTO_INCREMENT pour la table `reactions`
@@ -665,7 +676,7 @@ ALTER TABLE `reactions`
 -- AUTO_INCREMENT pour la table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- Contraintes pour les tables déchargées

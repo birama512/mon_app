@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import NavHorizontale from "../composants/NavHorizontale.jsx";
 import NavVerticale from "../composants/NavVerticale.tsx";
-import '../styles/Dashboard.css';
 
 type AppUser = {
   id: number;
@@ -27,6 +26,7 @@ type Conversation = {
   type?: "privee" | "groupe";
   users?: AppUser[];
   messages?: ChatMessage[];
+  messages_count?: number;
   created_at?: string;
   updated_at?: string;
 };
@@ -38,6 +38,8 @@ type Kpis = {
   onlineUsers: number;
   notifications: number;
 };
+
+const STATUT_PROMESSE_REUSSIE = "fulfilled";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -72,7 +74,7 @@ function Dashboard() {
 
         const requetes = [
           axios.get("http://localhost:8000/api/conversations", { headers: entetesAuth }),
-          axios.get("http://localhost:8000/api/notifications", { headers: entetesAuth }),
+          axios.get("http://localhost:8000/api/notifications/compter-non-lues", { headers: entetesAuth }),
         ];
 
         if (utilisateurActuel.role === "admin") {
@@ -87,27 +89,25 @@ function Dashboard() {
 
         const donneesUtilisateurs: AppUser[] =
           reponseUtilisateurs &&
-          reponseUtilisateurs.status === "fulfilled" &&
+          reponseUtilisateurs.status === STATUT_PROMESSE_REUSSIE &&
           Array.isArray(reponseUtilisateurs.value.data)
             ? reponseUtilisateurs.value.data
             : [];
 
         const donneesConversations: Conversation[] =
-          reponseConversations.status === "fulfilled" &&
+          reponseConversations.status === STATUT_PROMESSE_REUSSIE &&
           Array.isArray(reponseConversations.value.data)
             ? reponseConversations.value.data
             : [];
 
         const nombreNotifications =
           reponseNotifications &&
-          reponseNotifications.status === "fulfilled" &&
-          Array.isArray(reponseNotifications.value.data)
-            ? reponseNotifications.value.data.filter((item: { est_lu?: boolean }) => !item.est_lu)
-                .length
+          reponseNotifications.status === STATUT_PROMESSE_REUSSIE
+            ? Number(reponseNotifications.value.data?.nombre_non_lues ?? 0)
             : 0;
 
         const nombreMessages = donneesConversations.reduce(
-          (somme, conv) => somme + (conv.messages?.length || 0),
+          (somme, conv) => somme + Number(conv.messages_count ?? conv.messages?.length ?? 0),
           0
         );
         const utilisateursEnLigne = donneesUtilisateurs.filter((u) => u.statut === true).length;
@@ -143,8 +143,8 @@ function Dashboard() {
 
   useEffect(() => {
     const gererNotificationsMisesAJour = (event: Event) => {
-      const evenementPersonnalise = event as CustomEvent<{ unreadCount?: number }>;
-      const nombreNonLus = evenementPersonnalise.detail?.unreadCount;
+      const evenementPersonnalise = event as CustomEvent<{ nombreNonLues?: number }>;
+      const nombreNonLus = evenementPersonnalise.detail?.nombreNonLues;
 
       if (typeof nombreNonLus === "number") {
         setKpis((prev) => ({

@@ -46,6 +46,11 @@ function Login(){
     }
     return (
         <div className="login-page">
+            <div className="login-brand">Ma Messagerie</div>
+            <div className="login-texte">
+                <h3>Connectez-vous simplement</h3>
+                <p>Grâce à Ma Messagerie, discutez entre collégues en toute sécurité</p>
+            </div>
             <form className="login-form" onSubmit={soumission} noValidate>
                 <div className="login-card">
                     <h2>Connexion</h2>

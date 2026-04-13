@@ -1,6 +1,31 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
+const API_ORIGIN =
+  process.env.REACT_APP_API_BASE_URL ||
+  `${window.location.protocol}//${window.location.hostname}:8000`;
+
+const construireUrlPhoto = (photoPath) => {
+  if (!photoPath) return "";
+
+  const photo = String(photoPath).trim();
+  if (!photo) return "";
+
+  if (photo.startsWith("http://") || photo.startsWith("https://")) {
+    return photo;
+  }
+
+  if (photo.startsWith("/storage/")) {
+    return `${API_ORIGIN}${photo}`;
+  }
+
+  if (photo.startsWith("storage/")) {
+    return `${API_ORIGIN}/${photo}`;
+  }
+
+  return `${API_ORIGIN}/storage/${photo}`;
+};
+
 /**
  * @param {Object} props
  * @param {Object} props.user
@@ -40,11 +65,7 @@ function NavHorizontale({ user, onSearch }) {
         .toUpperCase()
     : "?";
 
-  const profilePhotoUrl = user?.photo_profil
-    ? user.photo_profil.startsWith("http://") || user.photo_profil.startsWith("https://")
-      ? user.photo_profil
-      : `http://localhost:8000/storage/${user.photo_profil}`
-    : "";
+  const profilePhotoUrl = construireUrlPhoto(user?.photo_profil);
 
   return (
     <header className="dashboard-header">

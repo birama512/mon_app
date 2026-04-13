@@ -1,5 +1,6 @@
 import './styles/Global.css';
-import './api/configureAxios';
+import './styles/Dashboard.css';
+import './styles/Conversations.css';
 import Route from "./routes/AppRoutes";
 
 function App() {

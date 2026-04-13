@@ -22,6 +22,21 @@ class NotificationController extends Controller
         return response()->json(Notification::with('conversation:id,type')->where('user_id', $user->id)->latest()->get());
     }
 
+    public function compterNonLues()
+    {
+        $idUtilisateur = Auth::id();
+
+        if (!$idUtilisateur) {
+            return response()->json(['message' => 'Non authentifie'], 401);
+        }
+
+        $nombreNonLues = Notification::where('user_id', $idUtilisateur)
+            ->where('est_lu', false)
+            ->count();
+
+        return response()->json(['nombre_non_lues' => $nombreNonLues]);
+    }
+
     /**
      * Store a newly created resource in storage.
      */

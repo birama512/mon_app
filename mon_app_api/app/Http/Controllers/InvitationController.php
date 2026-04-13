@@ -2,15 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\InvitationCompteMail;
 use App\Models\Invitation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
-
-use function Symfony\Component\Clock\now;
 
 class InvitationController extends Controller
 {
@@ -60,36 +55,21 @@ class InvitationController extends Controller
                     'service' => $request->service,
                     'email' => $request->email,
                     'invite_par' => $user->id,
-                    'cle' => Str::random(40),
                 ]
             );
 
             $frontendBaseUrl = rtrim(env('FRONTEND_URL', 'http://localhost:3000'), '/');
-            $inscriptionUrl = $frontendBaseUrl
-                . '/inscription?email=' . urlencode($invitation->email)
-                . '&cle=' . urlencode($invitation->cle);
+            $inscriptionUrl = $frontendBaseUrl . '/inscription';
 
-            try {
-                Mail::to($invitation->email)->send(new InvitationCompteMail($invitation, $inscriptionUrl));
-            } catch (\Exception $mailError) {
-                Log::error('Mail sending error: ' . $mailError->getMessage());
-                return response()->json(['message' => 'Erreur lors de l\'envoi du mail: ' . $mailError->getMessage()], 500);
-            }
-
-            return response()->json(['message' => 'Invitation envoyée avec succès', 'data' => $invitation]);
+            return response()->json([
+                'message' => 'Invitation enregistree avec succes.',
+                'data' => $invitation,
+                'inscription_url' => $inscriptionUrl,
+            ]);
         } catch (\Exception $e) {
-            Log::error('Invitation creation error: ' . $e->getMessage());
+            Log::error('Invitation creation erreur: ' . $e->getMessage());
             return response()->json(['message' => 'Erreur: ' . $e->getMessage()], 500);
         }
-    }
-    public function accepte($cle){
-        $invitation=Invitation::where('cle',$cle)->firstOrFail();
-        $invitation->update(
-            [
-                'accepte_a'=>now(),
-            ]
-        );
-        return response()->json(['message'=>'Invitation acceptee']);
     }
 
     /**

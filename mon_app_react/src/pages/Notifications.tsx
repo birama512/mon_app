@@ -36,7 +36,7 @@ function Notifications() {
     const nombreNonLus = items.filter((item) => !item.est_lu).length;
     window.dispatchEvent(
       new CustomEvent("notifications:updated", {
-        detail: { unreadCount: nombreNonLus },
+        detail: { nombreNonLues: nombreNonLus },
       })
     );
   };
@@ -63,7 +63,7 @@ function Notifications() {
         const aNonLu = notificationsRecuperees.some((item) => !item.est_lu);
 
         if (aNonLu) {
-          await axios.post("http://localhost:8000/api/notifications/read-all", {}, { headers: entetes });
+          await axios.post("http://localhost:8000/api/notifications/tout-lire", {}, { headers: entetes });
           const toutesLues = notificationsRecuperees.map((item) => ({ ...item, est_lu: true }));
           setNotifications(toutesLues);
           emettreNombreNonLus(toutesLues);
@@ -105,7 +105,7 @@ function Notifications() {
 
       if (notification.conversation_id) {
         await axios.post(
-          `http://localhost:8000/api/conversations/${notification.conversation_id}/read`,
+          `http://localhost:8000/api/conversations/${notification.conversation_id}/lire`,
           {},
           { headers: entetes }
         );

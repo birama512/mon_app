@@ -36,12 +36,26 @@ type Message = {
   }[];
 };
 
+const API_ORIGIN = `${window.location.protocol}//${window.location.hostname}:8000`;
+
 const recupererPhotoGroupeUrl = (photo?: string) => {
   if (!photo) return "";
-  if (photo.startsWith("http://") || photo.startsWith("https://")) {
-    return photo;
+  const valeur = String(photo).trim();
+  if (!valeur) return "";
+
+  if (valeur.startsWith("http://") || valeur.startsWith("https://")) {
+    return valeur;
   }
-  return `http://localhost:8000/storage/${photo}`;
+
+  if (valeur.startsWith("/storage/")) {
+    return `${API_ORIGIN}${valeur}`;
+  }
+
+  if (valeur.startsWith("storage/")) {
+    return `${API_ORIGIN}/${valeur}`;
+  }
+
+  return `${API_ORIGIN}/storage/${valeur}`;
 };
 
 function Groups() {
@@ -186,7 +200,7 @@ function Groups() {
     if (!utilisateurActuelId) return;
 
     try {
-      await axios.post(`http://localhost:8000/api/conversations/${groupId}/read`, {}, authHeaders);
+      await axios.post(`http://localhost:8000/api/conversations/${groupId}/lire`, {}, authHeaders);
       const refreshRes = await axios.get(
         `http://localhost:8000/api/conversations/${groupId}`,
         authHeaders
@@ -214,7 +228,7 @@ function Groups() {
       .then((res) => setUser(res.data))
       .catch(() => navigate("/"));
     axios
-      .get("http://localhost:8000/api/conversations?type=groupe", authHeaders)
+      .get("http://localhost:8000/api/conversations?type=groupe&with_messages=1", authHeaders)
       .then((res) => {
         const sortedGroups = trierGroupesParRecence(res.data, user?.id);
         setGroupes(sortedGroups);
@@ -303,12 +317,10 @@ function Groups() {
   useEffect(() => {
     if (!groupeSelectionneId || !user?.id) return;
     void marquerGroupeCommeLu(groupeSelectionneId, user.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupeSelectionneId, user?.id]);
   useEffect(() => {
     if (!user?.id) return;
     setGroupes((prev) => trierGroupesParRecence(prev, user.id));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
   const formaterHeureMessage = (dateValue: string) => {
@@ -435,7 +447,7 @@ function Groups() {
     if (!window.confirm("Êtes-vous sûr de vouloir quitter ce groupe?")) return;
     try {
       await axios.post(
-        `http://localhost:8000/api/conversations/${groupId}/leave`,
+        `http://localhost:8000/api/conversations/${groupId}/quitter`,
         {},
         authHeaders
       );
@@ -450,12 +462,11 @@ function Groups() {
       setError(err.response?.data?.message || "Erreur lors du retrait");
     }
   };
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const gererSupprimerGroupe = async (groupId: number) => {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce groupe? Cette action est irréversible.")) return;
     try {
       await axios.delete(
-        `http://localhost:8000/api/conversations/${groupId}/delete-group`,
+        `http://localhost:8000/api/conversations/${groupId}/supprimer-groupe`,
         authHeaders
       );
       setGroupes(trierGroupesParRecence(groupes.filter((g) => g.id !== groupId), user?.id));
@@ -475,7 +486,7 @@ function Groups() {
 
     try {
       const res = await axios.post(
-        `http://localhost:8000/api/conversations/${groupId}/members/remove`,
+        `http://localhost:8000/api/conversations/${groupId}/membres/retirer`,
         { user_id: userId },
         authHeaders
       );
