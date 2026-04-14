@@ -17,6 +17,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "postinstall": "node -e \"const fs=require('fs'); const path=require('path'); const sourceDir=path.join('node_modules','core-js-compat'); const targetDir=path.join('node_modules','@babel','plugin-transform-runtime','node_modules','babel-plugin-polyfill-corejs3','core-js-compat'); if (fs.existsSync(sourceDir) && fs.existsSync(targetDir)) { fs.readdirSync(sourceDir, { withFileTypes: true }).forEach((entry) => { const sourceFile=path.join(sourceDir, entry.name); const targetFile=path.join(targetDir, entry.name); if (entry.isFile()) { fs.copyFileSync(sourceFile, targetFile); } }); }\"",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

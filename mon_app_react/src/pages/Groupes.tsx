@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import NavHorizontale from "../composants/NavHorizontale";
@@ -84,20 +84,23 @@ function Groups() {
 
   const token = localStorage.getItem("token") || sessionStorage.getItem("token");
 
-  const authHeaders = {
-    headers: { Authorization: `Bearer ${token}` },
-  };
+  const authHeaders = useMemo(
+    () => ({
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+    [token]
+  );
 
-  const recupererDernierMessage = (group: Group) => {
+  const recupererDernierMessage = useCallback((group: Group) => {
     if (!group.messages || group.messages.length === 0) return null;
     return group.messages.reduce((latest: Message, msg: Message) => {
       return new Date(msg.created_at).getTime() > new Date(latest.created_at).getTime()
         ? msg
         : latest;
     });
-  };
+  }, []);
 
-  const trierGroupesParRecence = (items: Group[], utilisateurActuelId?: number) =>
+  const trierGroupesParRecence = useCallback((items: Group[], utilisateurActuelId?: number) =>
     [...items].sort((a, b) => {
       const aHasUnread = (a.messages || []).some((msg) => {
         if (!utilisateurActuelId || msg.expediteur_id === utilisateurActuelId) return false;
@@ -123,7 +126,7 @@ function Groups() {
       const bLatest = recupererDernierMessage(b)?.created_at || b.updated_at || b.created_at || 0;
 
       return new Date(bLatest).getTime() - new Date(aLatest).getTime();
-    });
+    }), [recupererDernierMessage]);
 
   const formaterHeureListeGroupes = (dateValue?: string) => {
     if (!dateValue) return "";
@@ -196,7 +199,7 @@ function Groups() {
     });
   };
 
-  const marquerGroupeCommeLu = async (groupId: number, utilisateurActuelId?: number) => {
+  const marquerGroupeCommeLu = useCallback(async (groupId: number, utilisateurActuelId?: number) => {
     if (!utilisateurActuelId) return;
 
     try {
@@ -217,7 +220,7 @@ function Groups() {
       }
     } catch {
     }
-  };
+  }, [authHeaders, groupeSelectionneId, trierGroupesParRecence]);
   useEffect(() => {
     if (!token) {
       navigate("/");
@@ -254,7 +257,7 @@ function Groups() {
       .then((res) => setUsers(res.data))
       .catch(() => console.error("Erreur lors du chargement des utilisateurs"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navigate, token, searchParams]);
+  }, [navigate, token, searchParams, marquerGroupeCommeLu, trierGroupesParRecence]);
 
   const gererCreationGroupe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -317,11 +320,11 @@ function Groups() {
   useEffect(() => {
     if (!groupeSelectionneId || !user?.id) return;
     void marquerGroupeCommeLu(groupeSelectionneId, user.id);
-  }, [groupeSelectionneId, user?.id]);
+  }, [groupeSelectionneId, user?.id, marquerGroupeCommeLu]);
   useEffect(() => {
     if (!user?.id) return;
     setGroupes((prev) => trierGroupesParRecence(prev, user.id));
-  }, [user?.id]);
+  }, [user?.id, trierGroupesParRecence]);
 
   const formaterHeureMessage = (dateValue: string) => {
     const date = new Date(dateValue);
@@ -462,25 +465,6 @@ function Groups() {
       setError(err.response?.data?.message || "Erreur lors du retrait");
     }
   };
-  const gererSupprimerGroupe = async (groupId: number) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce groupe? Cette action est irréversible.")) return;
-    try {
-      await axios.delete(
-        `http://localhost:8000/api/conversations/${groupId}/supprimer-groupe`,
-        authHeaders
-      );
-      setGroupes(trierGroupesParRecence(groupes.filter((g) => g.id !== groupId), user?.id));
-      if (groupeSelectionneId === groupId) {
-        setGroupeSelectionneId(null);
-        setGroupeSelectionne(null);
-      }
-      setSuccess("Groupe supprimé!");
-      setTimeout(() => setSuccess(""), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Erreur lors de la suppression");
-    }
-  };
-
   const gererRetirerMembre = async (groupId: number, userId: number) => {
     if (!isSelectedGroupCreator) return;
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import NavHorizontale from "../composants/NavHorizontale";
@@ -88,10 +88,10 @@ function Conversations() {
     });
   };
 
-  const recupererNomConversation = (conv: Conversation) => {
+  const recupererNomConversation = useCallback((conv: Conversation) => {
     const autreUtilisateur = conv.users?.find((u) => u.id !== user?.id);
     return autreUtilisateur?.name || "Conversation privée";
-  };
+  }, [user?.id]);
 
   const recupererTexteDernierMessage = (conv: Conversation) => {
     const dernierMessage = recupererDernierMessage(conv);
@@ -152,7 +152,7 @@ function Conversations() {
       .replace(/[\u0300-\u036f]/g, "")
       .trim();
 
-  const recupererConversationsFiltrees = (): Conversation[] => {
+  const recupererConversationsFiltrees = useCallback((): Conversation[] => {
     const requete = normaliserPourRecherche(rechercheGlobale);
     if (!requete) return conversations;
 
@@ -163,7 +163,7 @@ function Conversations() {
       const message = normaliserPourRecherche(rawMessage);
       return name.includes(requete) || message.includes(requete);
     });
-  };
+  }, [conversations, rechercheGlobale, recupererNomConversation]);
 
   const marquerMessagesConversationCommeLusLocalement = (
     conv: Conversation,
@@ -735,9 +735,7 @@ function Conversations() {
   };
 
   const conversationsFiltrees = useMemo(() => recupererConversationsFiltrees(), [
-    conversations,
-    rechercheGlobale,
-    user?.id,
+    recupererConversationsFiltrees,
   ]);
 
   if (!user) {
