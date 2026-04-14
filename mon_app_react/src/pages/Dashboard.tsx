@@ -31,6 +31,20 @@ type Conversation = {
   updated_at?: string;
 };
 
+const recupererTimestampDerniereActivite = (conv: Conversation): number => {
+  const timestampDernierMessage = (conv.messages || []).reduce<number>((latest, msg) => {
+    const ts = new Date(msg.created_at || 0).getTime();
+    return Number.isNaN(ts) ? latest : Math.max(latest, ts);
+  }, 0);
+
+  if (timestampDernierMessage > 0) {
+    return timestampDernierMessage;
+  }
+
+  const tsConversation = new Date(conv.updated_at || conv.created_at || 0).getTime();
+  return Number.isNaN(tsConversation) ? 0 : tsConversation;
+};
+
 type Kpis = {
   users: number;
   conversations: number;
@@ -73,7 +87,7 @@ function Dashboard() {
         setUser(utilisateurActuel);
 
         const requetes = [
-          axios.get("http://localhost:8000/api/conversations", { headers: entetesAuth }),
+          axios.get("http://localhost:8000/api/conversations?with_messages=1", { headers: entetesAuth }),
           axios.get("http://localhost:8000/api/notifications/compter-non-lues", { headers: entetesAuth }),
         ];
 
@@ -113,12 +127,8 @@ function Dashboard() {
         const utilisateursEnLigne = donneesUtilisateurs.filter((u) => u.statut === true).length;
 
         const conversationsPriveesRecentes = donneesConversations
-          .filter((conv) => conv.type === "privee")
-          .sort(
-            (a, b) =>
-              new Date(b.updated_at || b.created_at || 0).getTime() -
-              new Date(a.updated_at || a.created_at || 0).getTime()
-          )
+          .filter((conv) => conv.type !== "groupe")
+          .sort((a, b) => recupererTimestampDerniereActivite(b) - recupererTimestampDerniereActivite(a))
           .slice(0, 2);
 
         setUsers(donneesUtilisateurs);
