@@ -1,9 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-
-const API_ORIGIN =
-  process.env.REACT_APP_API_BASE_URL ||
-  `${window.location.protocol}//${window.location.hostname}:8000`;
+import { apiBaseUrl, buildApiUrl } from "../api/runtimeConfig";
 
 const construireUrlPhoto = (photoPath) => {
   if (!photoPath) return "";
@@ -16,14 +13,14 @@ const construireUrlPhoto = (photoPath) => {
   }
 
   if (photo.startsWith("/storage/")) {
-    return `${API_ORIGIN}${photo}`;
+    return `${apiBaseUrl}${photo}`;
   }
 
   if (photo.startsWith("storage/")) {
-    return `${API_ORIGIN}/${photo}`;
+    return `${apiBaseUrl}/${photo}`;
   }
 
-  return `${API_ORIGIN}/storage/${photo}`;
+  return buildApiUrl(`/storage/${photo}`);
 };
 
 /**
