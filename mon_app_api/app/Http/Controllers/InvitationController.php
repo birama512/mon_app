@@ -6,6 +6,7 @@ use App\Models\Invitation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class InvitationController extends Controller
 {
@@ -55,6 +56,7 @@ class InvitationController extends Controller
                     'service' => $request->service,
                     'email' => $request->email,
                     'invite_par' => $user->id,
+                    'cle' => Str::random(40),
                 ]
             );
 
